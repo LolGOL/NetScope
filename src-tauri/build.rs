@@ -1,0 +1,23 @@
+fn main() {
+    println!("cargo:rerun-if-changed=windows-app.manifest");
+    let windows =
+        tauri_build::WindowsAttributes::new().app_manifest(include_str!("windows-app.manifest"));
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .windows_attributes(windows)
+            .app_manifest(tauri_build::AppManifest::new().commands(&[
+                "get_app_info",
+                "get_network_snapshot",
+                "get_vpn_snapshot",
+                "incident_status",
+                "start_incident",
+                "stop_incident",
+                "list_incidents",
+                "get_incident",
+                "save_incident",
+                "delete_incident",
+                "export_incident",
+            ])),
+    )
+    .expect("failed to configure the Tauri application");
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Read passive network snapshots and manage local incidents from the main window.",
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-set-theme",
+    "allow-get-app-info",
+    "allow-get-network-snapshot",
+    "allow-get-vpn-snapshot",
+    "allow-incident-status",
+    "allow-start-incident",
+    "allow-stop-incident",
+    "allow-list-incidents",
+    "allow-get-incident",
+    "allow-save-incident",
+    "allow-delete-incident",
+    "allow-export-incident"
+  ]
+}
