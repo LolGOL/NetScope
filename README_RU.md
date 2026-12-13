@@ -46,7 +46,7 @@ NetScope рассчитан на обычную учётную запись Wind
 
 ## Установка и требования
 
-Нужны Windows 11 x64 и установленный Microsoft Edge WebView2 Runtime. Скачайте ZIP для Windows x64 из раздела [Releases](../../releases), распакуйте его, сверьте EXE с сопроводительным файлом SHA-256 и запустите `NetScope-0.1.0-alpha.6-windows-x64.exe`. Альфа-сборка не подписана. Сохранённые инциденты и экспорт размещаются в каталоге данных пользователя Windows.
+Нужны Windows 11 x64 и установленный Microsoft Edge WebView2 Runtime. Скачайте `NetScope-0.1.0-alpha.6-windows-x64.zip` и `SHA256SUMS.txt` из раздела [Releases](../../releases). Перед распаковкой вычислите SHA-256 архива командой `Get-FileHash -Algorithm SHA256` в PowerShell и сверьте результат с `SHA256SUMS.txt`. Затем так же проверьте распакованный `NetScope-0.1.0-alpha.6-windows-x64.exe` по его строке в том же списке и запустите его. Альфа-сборка не подписана. Сохранённые инциденты и экспорт размещаются в каталоге данных пользователя Windows.
 
 Для сборки нужны инструментарий Rust MSVC, Visual C++ Build Tools с Windows SDK и версии Node.js и npm из [package.json](package.json).
 

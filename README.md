@@ -46,7 +46,7 @@ NetScope is designed for a standard Windows account. It reads operating-system a
 
 ## Installation and requirements
 
-Use Windows 11 x64 with Microsoft Edge WebView2 Runtime installed. Download the Windows x64 ZIP from [Releases](../../releases), extract it, verify the EXE against the companion SHA-256 file, and launch `NetScope-0.1.0-alpha.6-windows-x64.exe`. This alpha build is unsigned. The app uses the Windows user data directory for saved incidents and exports.
+Use Windows 11 x64 with Microsoft Edge WebView2 Runtime installed. Download `NetScope-0.1.0-alpha.6-windows-x64.zip` and `SHA256SUMS.txt` from [Releases](../../releases). Use `Get-FileHash -Algorithm SHA256` in PowerShell to check the ZIP against `SHA256SUMS.txt` before extracting it. Then check the extracted `NetScope-0.1.0-alpha.6-windows-x64.exe` against its entry in the same list and launch it. This alpha build is unsigned. The app uses the Windows user data directory for saved incidents and exports.
 
 To build from source, use the MSVC Rust toolchain, Visual C++ Build Tools with the Windows SDK, and the Node.js and npm versions declared in [package.json](package.json).
 
