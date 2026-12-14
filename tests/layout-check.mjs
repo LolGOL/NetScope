@@ -22,6 +22,7 @@ const pages = [
   "Routes",
   "Connections",
   "DNS",
+  "Radar",
   "Incidents",
   "Experiments",
   "Settings",

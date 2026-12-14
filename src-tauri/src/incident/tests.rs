@@ -1,8 +1,44 @@
 use super::*;
 
+#[tokio::test]
+async fn optional_radar_does_not_change_full_local_coverage() {
+    let control = crate::monitoring::new();
+    let (radar, _worker) = Radar::new(control.subscribe(), |state| netscope::radar::Lifecycle {
+        generation: state.generation,
+        paused: state.paused,
+        suspended: state.suspended,
+        stopped: state.stopped,
+    });
+    let radar = Arc::new(radar);
+    for (enabled, status) in [(false, "disabled"), (true, "no_cache")] {
+        radar.set_enabled(enabled);
+        let mut engine = Engine::new(Some(radar.clone()));
+        engine.epoch -= Duration::from_millis(BEFORE);
+        engine.observe(|batch| {
+            for source in SOURCES {
+                batch.source(source, Availability::Available, Value::Null);
+            }
+        });
+        let id = engine.start("", "", None).unwrap();
+        // Changing the settings during follow-up must not replace the marker context.
+        radar.set_enabled(!enabled);
+        let (mut recorder, mut time) = engine.lock();
+        time.monotonic_ms += AFTER;
+        recorder.finish_due(time);
+        drop(recorder);
+        let incident = engine.get(&id).unwrap();
+        assert_eq!(incident.phase, Phase::Completed);
+        assert!(incident.incomplete.is_empty());
+        assert_eq!(
+            serde_json::to_value(incident).unwrap()["externalRadarContext"]["status"],
+            status
+        );
+    }
+}
+
 #[test]
 fn interrupted_capture_is_marked_until_saved_and_history_restarts() {
-    let engine = Engine::new();
+    let engine = Engine::new(None);
     engine.observe(|batch| {
         batch.row(
             Source::Interfaces,
@@ -56,6 +92,7 @@ pub(super) fn start(recorder: &mut Recorder, time: Time) -> String {
             "Private title",
             "https://private.invalid/?token=do-not-save",
             None,
+            IncidentCache::Disabled,
         )
         .unwrap()
 }
@@ -164,7 +201,11 @@ fn early_stop_short_history_and_next_capture() {
     let mut recorder = Recorder::default();
     measurement(&mut recorder, time(5), 2.0);
     let first = start(&mut recorder, time(20));
-    assert!(recorder.start(time(40), "", "", "", None).is_err());
+    assert!(
+        recorder
+            .start(time(40), "", "", "", None, IncidentCache::Disabled)
+            .is_err()
+    );
     recorder.finish(time(50), true);
     let incident = &recorder.recent[0];
     assert_eq!(incident.phase, Phase::Partial);

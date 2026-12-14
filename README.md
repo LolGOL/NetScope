@@ -4,6 +4,8 @@
 
 A passive network diagnostics and incident recording tool for Windows 11 x64. NetScope is for people troubleshooting intermittent slowdowns, video stalls, or suspected VPN interruptions who want system observations from around the time of the event.
 
+[Download 0.1.0-alpha.8 for Windows x64](https://github.com/LolGOL/NetScope/releases/tag/v0.1.0-alpha.8)
+
 ## Screenshots
 
 ![NetScope Overview with example interface traffic](screenshots/overview.png)
@@ -44,6 +46,12 @@ Select **Capture Incident** in **Overview** or **Incidents**. NetScope retains u
 
 NetScope is designed for a standard Windows account. It reads operating-system and optional VPN telemetry without packet capture, TLS interception, or network configuration changes. Observation history stays in memory by default. Saving or exporting writes local files on request. Redacted exports still contain timing and traffic patterns. Review every export before sharing it. [Data handling (Russian)](docs/SECURITY.md) · [Security reporting](SECURITY.md)
 
+## StealthSurf Radar
+
+Radar starts off in a new profile. In **Radar**, choose a summary, region, or ASN scope and enable the source. Requests expose the originating IP and selected filters to StealthSurf. Radar works independently of the local StealthSurf MCP adapter. **Detect network** runs a separate request. Scheduled analytics normally refresh every 15 minutes.
+
+**Capture Incident** reads a permitted Radar snapshot from the cache at the marker. Saved reports replay locally and include sample and timing limitations. JSON, Markdown and CSV exports omit the country, region and ASN filter values. Aggregates and timestamps can still be identifying. NetScope also opens reports saved by alpha.6 and alpha.7. [Radar contract and data handling](docs/RADAR_API.md#реализация-stage-09-d)
+
 ## Desktop Experience
 
 Use the Windows tray icon to restore the single NetScope window, start a capture, open Incidents or Settings, pause monitoring, or exit. Monitoring continues while the window is hidden. Resuming monitoring starts a fresh rate baseline and marks the gap in the capture history.
@@ -54,7 +62,7 @@ NetScope restores its window placement within the available work area. After a s
 
 ## Run or build
 
-The Windows x64 EXE contains the UI and requires the Microsoft Edge WebView2 Runtime. Run it from a standard Windows account. For alpha.7, check the SHA-256 of `NetScope-0.1.0-alpha.7-windows-x64.zip` before extraction, then check the extracted `NetScope-0.1.0-alpha.7-windows-x64.exe` against the same `SHA256SUMS.txt`. The candidate is unsigned.
+The Windows x64 EXE contains the UI and requires the Microsoft Edge WebView2 Runtime. Run it from a standard Windows account. For alpha.8, check the SHA-256 of `NetScope-0.1.0-alpha.8-windows-x64.zip` before extraction, then check the extracted `NetScope-0.1.0-alpha.8-windows-x64.exe` against the same `SHA256SUMS.txt`. The EXE is unsigned.
 
 Building requires Rust MSVC, Visual C++ Build Tools, a Windows SDK, Node.js and npm. The release script runs in PowerShell 7.3 or later and uses cached Cargo dependencies. On a fresh checkout, fill the Cargo cache before running it.
 
@@ -86,6 +94,6 @@ Dependency licenses and attribution are documented in [Third-party notices](THIR
 
 ## Project status
 
-This source snapshot is **0.1.0-alpha.7** (Desktop Experience). See Releases for published Windows builds. [Release validation](docs/STAGE_08_D.md) · [Public releases](https://github.com/LolGOL/NetScope/releases)
+**0.1.0-alpha.8** is the Radar Integration pre-release. [Validation and known limitations](docs/STAGE_09_E.md) · [Public releases](https://github.com/LolGOL/NetScope/releases)
 
 [Changelog](CHANGELOG.md) · [Roadmap (Russian)](ROADMAP.md) · [Development checks (Russian)](docs/DEVELOPMENT.md)

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "id": "00000000000000000000000000000009-00000000-000000000000000d",
+  "netscopeVersion": "0.1.0-alpha.7",
+  "trigger": "manual",
+  "title": "Network incident",
+  "description": null,
+  "marker": {
+    "monotonicMs": 80000,
+    "observedAtMs": 1800000020000
+  },
+  "markerEventId": 2,
+  "finished": {
+    "monotonicMs": 110000,
+    "observedAtMs": 1800000050000
+  },
+  "historyMs": 60000,
+  "followupMs": 30000,
+  "phase": "partial",
+  "selectedInterface": null,
+  "sources": {
+    "interfaces": "available",
+    "routes": "available",
+    "dns": "available",
+    "vpn_status": "disabled",
+    "vpn_traffic": "disabled",
+    "vpn_journal": "disabled",
+    "vpn_dns_journal": "disabled",
+    "local_logs": "disabled"
+  },
+  "incomplete": [
+    "coverage_vpn_status",
+    "coverage_vpn_traffic",
+    "coverage_vpn_journal",
+    "coverage_vpn_dns_journal",
+    "coverage_local_logs"
+  ],
+  "baseline": [],
+  "rows": [
+    {
+      "id": 1,
+      "time": { "monotonicMs": 50000, "observedAtMs": 1799999990000 },
+      "sourceAtMs": null,
+      "source": "routes",
+      "category": "route_changed",
+      "data": { "count": 12, "revision": 2, "added": 1, "removed": 1 }
+    },
+    {
+      "id": 2,
+      "time": { "monotonicMs": 80000, "observedAtMs": 1800000020000 },
+      "sourceAtMs": null,
+      "source": "user",
+      "category": "user_marker",
+      "data": null
+    }
+  ],
+  "observations": [
+    {
+      "category": "route_changed",
+      "count": 1,
+      "evidence": [1],
+      "detail": null
+    }
+  ],
+  "externalRadarContext": {
+    "status": "cached",
+    "snapshot": {
+      "requestedScope": { "kind": "region", "netType": "fixed" },
+      "returnedScope": { "kind": "region", "netType": "fixed" },
+      "locationRedacted": true,
+      "window": "1h",
+      "receivedAtMs": 1800000019000,
+      "httpDateMs": 1800000019000,
+      "updatedAtMs": 1800000018000,
+      "cacheAgeMs": 1000,
+      "stale": false,
+      "refreshFailed": false,
+      "sufficiency": "reported_sufficient",
+      "minReporters": 10,
+      "health": "healthy",
+      "totals": {
+        "samples": "178",
+        "reporters": "24",
+        "successRatePct": 92.1,
+        "p50LatencyMs": 24.5
+      },
+      "alignment": "overlap",
+      "buckets": [
+        {
+          "startMs": 1799999100000,
+          "endMs": 1800000000000,
+          "metrics": {
+            "samples": "32",
+            "reporters": "11",
+            "successRatePct": 87.5,
+            "p50LatencyMs": null
+          },
+          "localEventCount": 1,
+          "localEventIds": [1]
+        }
+      ],
+      "dpi": {
+        "semantics": "unconfirmed_window_scope_and_threshold",
+        "symptoms": [{ "symptom": "timeout", "count": "6", "sharePct": 50.0 }]
+      }
+    }
+  }
+}

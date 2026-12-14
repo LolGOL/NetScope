@@ -11,6 +11,7 @@ mod incident;
 mod ipc;
 mod monitoring;
 mod network;
+mod radar_ipc;
 mod vpn;
 #[cfg(windows)]
 mod windows;
@@ -43,8 +44,10 @@ fn main() {
                 }
                 None => app.path().app_local_data_dir()?,
             };
-            let incidents = incident::Engine::new();
             let monitoring = monitoring::new();
+            let radar = radar_ipc::Service::start(&directory, &monitoring);
+            let incidents = incident::Engine::new(Some(radar.radar.clone()));
+            app.manage(radar);
             let vpn_disabled =
                 std::env::var_os("NETSCOPE_DISABLE_VPN").is_some_and(|value| value == "1");
             app.manage(network::NetworkEngine::start(
@@ -78,12 +81,19 @@ fn main() {
             ipc::get_incident,
             ipc::save_incident,
             ipc::delete_incident,
+            radar_ipc::get_radar_dashboard,
+            radar_ipc::set_radar_preferences,
+            radar_ipc::refresh_radar,
+            radar_ipc::detect_radar_network,
             ipc::export_incident
         ])
         .build(tauri::generate_context!())
         .expect("failed to build NetScope")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
+                if let Some(control) = app.try_state::<monitoring::Control>() {
+                    monitoring::shutdown(&control);
+                }
                 if let Some(network) = app.try_state::<network::NetworkEngine>() {
                     network.stop();
                 }

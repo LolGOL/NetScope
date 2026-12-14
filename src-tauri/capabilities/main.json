@@ -22,6 +22,10 @@
     "allow-get-incident",
     "allow-save-incident",
     "allow-delete-incident",
-    "allow-export-incident"
+    "allow-export-incident",
+    "allow-get-radar-dashboard",
+    "allow-set-radar-preferences",
+    "allow-refresh-radar",
+    "allow-detect-radar-network"
   ]
 }

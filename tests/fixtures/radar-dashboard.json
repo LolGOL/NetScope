@@ -1,0 +1,137 @@
+{
+  "preferences": {
+    "enabled": true,
+    "scope": {
+      "kind": "summary",
+      "window": "24h",
+      "country": "ZZ"
+    }
+  },
+  "analytics": {
+    "status": "available",
+    "data": {
+      "kind": "summary",
+      "data": {
+        "country_code": "ZZ",
+        "window": "24h",
+        "totals": {
+          "insufficient_data": false,
+          "status": "degraded",
+          "samples": 61,
+          "reporters": 23,
+          "success_rate": 0,
+          "p50_latency_ms": 83,
+          "avg_jitter_ms": 0,
+          "avg_speed_ratio_pct": null
+        },
+        "min_reporters": 10,
+        "updated_at": 1700000000,
+        "families": [
+          {
+            "family": "synthetic",
+            "samples": 30,
+            "reporters": 12,
+            "success_rate": 0,
+            "p50_latency_ms": 45
+          }
+        ],
+        "profiles": [
+          {
+            "profile_id": "demo",
+            "transport_family": "synthetic",
+            "samples": 30,
+            "reporters": 12,
+            "success_rate": 0
+          }
+        ],
+        "timeline": [
+          {
+            "bucket_start": 1699985600,
+            "success_rate": 0,
+            "samples": 11,
+            "by_family": {
+              "synthetic": {
+                "success_rate": 0
+              }
+            }
+          },
+          {
+            "bucket_start": 1699989200,
+            "success_rate": 20,
+            "samples": 16,
+            "by_family": {
+              "synthetic": {
+                "success_rate": 5
+              }
+            }
+          },
+          {
+            "bucket_start": 1699996400,
+            "success_rate": null,
+            "samples": 12
+          },
+          {
+            "bucket_start": 1700000000,
+            "success_rate": 45,
+            "samples": 22
+          }
+        ],
+        "dpi_profile": {
+          "count": 2,
+          "rows": [
+            {
+              "symptom": "timeout",
+              "count": 5,
+              "share_pct": 8.2
+            }
+          ]
+        },
+        "network_options": {
+          "count": 2,
+          "groups": {
+            "mtu": [
+              {
+                "key_id": "synthetic",
+                "samples": 11,
+                "reporters": 10,
+                "success_rate": 0,
+                "avg_loss_pct": 0
+              }
+            ]
+          }
+        },
+        "hourly_heatmap": 0,
+        "anomalies": 1,
+        "shutdown_alert": null
+      }
+    },
+    "receivedAtMs": 1700000000000,
+    "ageMs": 0,
+    "httpFresh": true,
+    "error": null,
+    "refreshing": false,
+    "stale": false
+  },
+  "network": {
+    "status": "available",
+    "data": {
+      "kind": "visible_network",
+      "data": {
+        "country_code": "ZZ",
+        "region_code": "ZZ-DEMO",
+        "asn": 64512,
+        "net_type_hint": "unknown",
+        "is_datacenter": false
+      }
+    },
+    "receivedAtMs": 1700000000000,
+    "ageMs": 0,
+    "httpFresh": null,
+    "error": null,
+    "refreshing": false,
+    "stale": false
+  },
+  "backoffMs": null,
+  "refreshPending": false,
+  "networkPending": false
+}

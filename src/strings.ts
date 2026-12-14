@@ -24,6 +24,10 @@ export const navigation = {
     icon: "dns",
     description: "DNS servers configured for each Windows interface.",
   },
+  Radar: {
+    icon: "radar",
+    description: "External connection measurements from StealthSurf Radar.",
+  },
   Incidents: {
     icon: "incident",
     description: "Capture the network context around a moment you noticed.",

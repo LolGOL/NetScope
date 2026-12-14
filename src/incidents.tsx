@@ -11,6 +11,7 @@ import { strings } from "./strings"
 import { formatRate } from "./presentation"
 import { useContext, useEffect, useMemo, useState } from "react"
 import { incidentApi } from "./ipc"
+import { IncidentRadar } from "./incident-radar"
 import type { IncidentDetail, IncidentFormat, IncidentRow } from "./ipc"
 import { Timestamp, useLocalSnapshot } from "./network"
 
@@ -505,6 +506,12 @@ function IncidentReport({
       </p>
       <CaptureWindow before={incident.historyMs} after={incident.followupMs} />
       {children}
+      {incident.externalRadarContext?.status === "cached" && (
+        <p className="source-notice">
+          Exports omit Radar country, region and ASN. Aggregates and times may
+          still identify a network.
+        </p>
+      )}
       <h3>Observations</h3>
       {incident.observations.length === 0 && (
         <p>No supported observation was derived from the captured evidence.</p>
@@ -539,7 +546,7 @@ function IncidentReport({
           </li>
         ))}
       </ul>
-      <h3>Sources at end</h3>
+      <h3>Local sources at end</h3>
       <dl className="details">
         {Object.entries(incident.sources).map(([source, state]) => (
           <div className="detail" key={source}>
@@ -586,6 +593,7 @@ function IncidentReport({
           </ul>
         </ExpandableSection>
       )}
+      <IncidentRadar context={incident.externalRadarContext} />
       <IncidentTimeline key={incident.id} incident={incident} />
     </section>
   )

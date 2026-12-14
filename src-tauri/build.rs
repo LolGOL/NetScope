@@ -22,6 +22,10 @@ fn main() {
                 "save_incident",
                 "delete_incident",
                 "export_incident",
+                "get_radar_dashboard",
+                "set_radar_preferences",
+                "refresh_radar",
+                "detect_radar_network",
             ])),
     )
     .expect("failed to configure the Tauri application");

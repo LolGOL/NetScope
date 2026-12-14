@@ -1,0 +1,1 @@
+{"status":true,"statusCode":200,"data":{"window":"24h","region":{"region_code":"ZZ-TEST","country_code":"ZZ"},"net_type":"mobile","asn":64512,"totals":{"insufficient_data":true,"status":"healthy","samples":0,"reporters":0,"success_rate":0},"timeline":[],"net_types":[{}],"anomalies":[{}]}}

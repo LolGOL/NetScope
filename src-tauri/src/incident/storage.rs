@@ -167,6 +167,9 @@ impl Store {
     ) -> Result<Export, &'static str> {
         validate_final(&incident)?;
         incident.remove_user_text();
+        if let Some(context) = &mut incident.external_radar_context {
+            context.redact();
+        }
         let bytes = encode(&incident, format)?;
         let path = incident_path(&self.root.join("exports"), &incident.id, format.extension())?;
         let _guard = self
@@ -244,8 +247,10 @@ fn read_bounded(path: &Path) -> Result<Vec<u8>, &'static str> {
 }
 
 fn validate_final(incident: &Incident) -> Result<(), &'static str> {
-    if incident.schema_version != 1
-        || incident.trigger != "manual"
+    if !matches!(
+        (incident.schema_version, &incident.external_radar_context),
+        (1, None) | (2, Some(_))
+    ) || incident.trigger != "manual"
         || !matches!(incident.phase, Phase::Partial | Phase::Completed)
         || incident.history_ms > super::BEFORE
         || incident.followup_ms > super::AFTER
@@ -291,7 +296,7 @@ fn encode(incident: &Incident, format: Format) -> Result<Vec<u8>, &'static str> 
     Ok(bytes)
 }
 
-fn wire(value: impl Serialize) -> String {
+pub(super) fn wire(value: impl Serialize) -> String {
     serde_json::to_value(value)
         .unwrap()
         .as_str()
@@ -441,6 +446,7 @@ fn markdown(incident: &Incident) -> String {
         )
         .unwrap();
     }
+    super::external_radar::write_markdown(&mut out, incident.external_radar_context.as_ref());
 
     if !incident.baseline.is_empty() {
         out.push_str("\n## Initial source context\n\n");
@@ -532,6 +538,14 @@ fn csv(incident: &Incident) -> String {
         )
         .unwrap();
     }
+    let radar = serde_json::to_string(&incident.external_radar_context)
+        .expect("typed Radar context is serializable");
+    writeln!(
+        out,
+        ",,,,radar,external_radar_context,,,,,,,{},external_radar_context\r",
+        csv_field(&radar),
+    )
+    .unwrap();
     out
 }
 
@@ -624,6 +638,12 @@ mod tests {
         let mut lines = csv.lines();
         assert!(lines.next().unwrap().ends_with(",record_scope"));
         assert!(lines.next().unwrap().ends_with(",initial_context"));
+        assert!(
+            lines
+                .next_back()
+                .unwrap()
+                .ends_with(",external_radar_context")
+        );
         assert!(lines.all(|row| row.ends_with(",capture_window")));
     }
 
@@ -667,5 +687,105 @@ mod tests {
         fs::remove_dir(folder.join("incidents")).unwrap();
         fs::remove_file(folder.join("incident.lock")).unwrap();
         fs::remove_dir(folder).unwrap();
+    }
+
+    #[test]
+    fn radar_context_round_trips_and_all_exports_remove_location() {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let folder = std::env::temp_dir().join(format!("netscope-radar-export-{unique}"));
+        let store = Store::new(folder.clone());
+        let demo = include_str!("../../../tests/fixtures/radar-incident.json");
+        let mut input: Value = serde_json::from_str(demo).unwrap();
+        let context = &mut input["externalRadarContext"];
+        let snapshot = &mut context["snapshot"];
+        snapshot["locationRedacted"] = false.into();
+        snapshot["senderIp"] = "192.0.2.42".into();
+        for scope in ["requestedScope", "returnedScope"] {
+            snapshot[scope]["country"] = "ZZ".into();
+            snapshot[scope]["region"] = "PRIVATE-REGION".into();
+            snapshot[scope]["asn"] = 64512.into();
+        }
+        let incident: Incident = serde_json::from_value(input).unwrap();
+        let id = incident.id.clone();
+        store.save(incident).unwrap();
+        let local = store.load(&id).unwrap();
+        let local_json = serde_json::to_value(&local).unwrap();
+        for scope in ["requestedScope", "returnedScope"] {
+            assert_eq!(
+                local_json["externalRadarContext"]["snapshot"][scope]["asn"],
+                64512
+            );
+        }
+        assert!(!local_json.to_string().contains("192.0.2.42"));
+
+        let mut outputs = Vec::new();
+        for format in [Format::Json, Format::Markdown, Format::Csv] {
+            let export = store.export(local.clone(), format).unwrap();
+            let content = fs::read_to_string(&export.path).unwrap();
+            for private in ["ZZ", "PRIVATE-REGION", "64512", "192.0.2.42", "senderIp"] {
+                assert!(!content.contains(private));
+            }
+            outputs.push(content);
+            fs::remove_file(&export.path).unwrap();
+        }
+        let exported: Value = serde_json::from_str(&outputs[0]).unwrap();
+        let demo: Incident = serde_json::from_str(demo).unwrap();
+        assert_eq!(exported, serde_json::to_value(demo).unwrap());
+        assert!(outputs[1].contains("## External Radar Context"));
+        assert!(outputs[1].contains("87.5 success (%)"));
+        assert!(outputs[1].contains("unconfirmed aggregation window, scope and threshold"));
+        let csv_radar = outputs[2].lines().last().unwrap();
+        let csv_context = csv_radar
+            .strip_prefix(",,,,radar,external_radar_context,,,,,,,\"")
+            .unwrap()
+            .strip_suffix("\",external_radar_context")
+            .unwrap()
+            .replace("\"\"", "\"");
+        assert_eq!(
+            serde_json::from_str::<Value>(&csv_context).unwrap(),
+            exported["externalRadarContext"],
+        );
+
+        store.delete(&id).unwrap();
+        let path = incident_path(&store.folder(), &id, "json").unwrap();
+        let mut legacy = exported.clone();
+        legacy["schemaVersion"] = 1.into();
+        legacy
+            .as_object_mut()
+            .unwrap()
+            .remove("externalRadarContext");
+        for version in ["0.1.0-alpha.6", "0.1.0-alpha.7"] {
+            legacy["netscopeVersion"] = version.into();
+            fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+            let loaded = store.load(&id).unwrap();
+            assert!(loaded.external_radar_context.is_none());
+            assert_eq!(loaded.netscope_version, version);
+            assert!(markdown(&loaded).contains("unavailable in this incident schema"));
+            assert!(csv(&loaded).ends_with("\"null\",external_radar_context\r\n"));
+        }
+        store.delete(&id).unwrap();
+        fs::remove_dir(folder.join("exports")).unwrap();
+        fs::remove_dir(folder.join("incidents")).unwrap();
+        fs::remove_file(folder.join("incident.lock")).unwrap();
+        fs::remove_dir(folder).unwrap();
+    }
+
+    #[test]
+    fn view_only_radar_never_adds_snapshot_data_to_incident() {
+        let mut incident = incident();
+        incident.external_radar_context = Some(super::super::external_radar::Context::capture(
+            super::super::IncidentCache::ViewOnly,
+            incident.marker,
+            incident.history_ms,
+        ));
+        let replay: Incident =
+            serde_json::from_slice(&encode(&incident, Format::Json).unwrap()).unwrap();
+        assert_eq!(
+            serde_json::to_value(replay).unwrap()["externalRadarContext"],
+            serde_json::json!({"status": "view_only"}),
+        );
     }
 }

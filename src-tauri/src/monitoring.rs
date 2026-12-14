@@ -94,7 +94,7 @@ mod tests {
     #[test]
     fn pause_is_rejected_during_capture_and_blocks_new_captures() {
         let control = new();
-        let incidents = incident::Engine::new();
+        let incidents = incident::Engine::new(None);
         incidents.start("", "", None).unwrap();
         assert!(set_paused(&control, &incidents, true).is_err());
         assert_eq!(control.borrow().generation, 0);
@@ -111,7 +111,7 @@ mod tests {
     #[test]
     fn power_boundaries_interrupt_capture_and_preserve_user_pause() {
         let control = new();
-        let incidents = incident::Engine::new();
+        let incidents = incident::Engine::new(None);
         let id = incidents.start("", "", None).unwrap();
         power_change(&control, &incidents, true);
         assert!(control.borrow().suspended);

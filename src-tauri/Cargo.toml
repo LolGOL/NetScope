@@ -1,6 +1,6 @@
 [package]
 name = "netscope"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.8"
 description = "Passive Windows network diagnostics"
 license = "MIT"
 edition = "2024"
@@ -10,10 +10,16 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+fastrand = "2"
+httpdate = "1"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = ["tray-icon"] }
-tokio = { version = "1", features = ["io-util", "process", "rt", "sync", "time"] }
+tokio = { version = "1", features = ["io-util", "macros", "process", "rt", "sync", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
 
 [target.'cfg(windows)'.dependencies]
 tauri-plugin-single-instance = "2"

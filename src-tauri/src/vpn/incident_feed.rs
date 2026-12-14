@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn vpn_transition_and_sanitized_journal_evidence_use_distinct_times() {
-        let engine = Recorder::new();
+        let engine = Recorder::new(None);
         let id = engine.start("", "", None).unwrap();
         let mut snapshot = Snapshot {
             availability: Availability::Ready,

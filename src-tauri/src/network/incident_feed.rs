@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn topology_ignores_reorder_and_reports_same_size_changes_without_addresses() {
-        let engine = Engine::new();
+        let engine = Engine::new(None);
         let mut feed = Feed::default();
         let original_dns = vec![adapter(&["192.0.2.1", "192.0.2.2"])];
         let original_routes = vec![route("192.0.2.0"), route("198.51.100.0")];
@@ -329,7 +329,7 @@ mod tests {
 
     #[test]
     fn interface_state_add_remove_gap_and_reset_are_based_on_observations() {
-        let engine = Engine::new();
+        let engine = Engine::new(None);
         let id = engine.start("", "", None).unwrap();
         let mut feed = Feed::default();
         let mut previous = Source::default();
@@ -401,7 +401,7 @@ mod selection_tests {
 
     #[test]
     fn automatic_capture_prefers_active_hardware_after_topology_changes() {
-        let engine = Engine::new();
+        let engine = Engine::new(None);
         let mut feed = Feed::default();
         let direction = Direction {
             bytes: Counter(0),

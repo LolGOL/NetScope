@@ -16,6 +16,7 @@ const paths: Record<(typeof navigation)[Section]["icon"] | "sidebar", string> =
     connections:
       "M9 15l6-6m-5-3 2-2a5 5 0 0 1 7 7l-2 2m-3 5-2 2a5 5 0 0 1-7-7l2-2",
     dns: "M4 5h16v6H4z M4 14h16v6H4z M8 8h.01M8 17h.01m4-9h4m-4 9h4",
+    radar: "M12 12l7-7 M12 3a9 9 0 1 0 9 9 M12 7a5 5 0 1 0 5 5 M12 12h.01",
     incident: "M5 4h14v16H5z M8 9h8m-8 4h5m-5 4h3",
     flask: "M9 3h6m-5 0v7l-5 7a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-7V3M8 15h8",
     settings:

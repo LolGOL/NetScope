@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core"
+import type { ExternalRadarContext } from "./incident-radar"
 
 export interface AppInfo {
   name: string
@@ -257,6 +258,7 @@ export interface IncidentDetail extends IncidentOverview {
   selectedInterface: number | null
   sources: Record<string, string>
   incomplete: string[]
+  externalRadarContext?: ExternalRadarContext
   baseline: IncidentRow[]
   rows: IncidentRow[]
   observations: {

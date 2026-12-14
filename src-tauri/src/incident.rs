@@ -1,9 +1,11 @@
+mod external_radar;
 mod storage;
 #[cfg(test)]
 mod tests;
 
 pub(crate) use storage::{Export, Format, Listing, Store};
 
+use netscope::radar::{IncidentCache, Radar};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -155,6 +157,8 @@ pub(crate) struct Incident {
     baseline: Vec<Row>,
     rows: Vec<Row>,
     observations: Vec<Observation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    external_radar_context: Option<external_radar::Context>,
 }
 
 impl Incident {
@@ -362,6 +366,7 @@ impl Recorder {
         title: &str,
         description: &str,
         selected: Option<u32>,
+        radar: IncidentCache,
     ) -> Result<String, &'static str> {
         self.finish_due(time);
         if self.suspended {
@@ -383,11 +388,12 @@ impl Recorder {
         }
         let mut baseline: Vec<_> = self.history.baseline.values().cloned().collect();
         baseline.sort_by_key(|row| row.id);
+        let history_ms = self.history.coverage(time.monotonic_ms);
         let mut pending = Pending {
             bytes: baseline.iter().map(|row| row.bytes).sum(),
             truncated: false,
             incident: Incident {
-                schema_version: 1,
+                schema_version: 2,
                 id: id.clone(),
                 netscope_version: env!("CARGO_PKG_VERSION").into(),
                 trigger: "manual".into(),
@@ -396,7 +402,7 @@ impl Recorder {
                 marker: time,
                 marker_event_id: self.last_id + 1,
                 finished: time,
-                history_ms: self.history.coverage(time.monotonic_ms),
+                history_ms,
                 followup_ms: 0,
                 phase: Phase::Capturing,
                 selected_interface: selected
@@ -407,6 +413,9 @@ impl Recorder {
                 baseline,
                 rows: Vec::new(),
                 observations: Vec::new(),
+                external_radar_context: Some(external_radar::Context::capture(
+                    radar, time, history_ms,
+                )),
             },
         };
         if pending.incident.history_ms < BEFORE {
@@ -510,6 +519,7 @@ impl Recorder {
             Phase::Partial
         };
         incident.observations = summarize(&incident);
+        external_radar::match_local_events(&mut incident);
         self.phase = Some(incident.phase);
         self.recent.push_front(incident);
         if self.recent.len() > RECENT_LIMIT
@@ -594,10 +604,11 @@ pub(crate) struct Engine {
     epoch: Instant,
     run: String,
     recorder: Arc<Mutex<Recorder>>,
+    radar: Option<Arc<Radar<crate::monitoring::State>>>,
 }
 
 impl Engine {
-    pub(crate) fn new() -> Self {
+    pub(crate) fn new(radar: Option<Arc<Radar<crate::monitoring::State>>>) -> Self {
         let time = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
@@ -606,6 +617,7 @@ impl Engine {
             epoch: Instant::now(),
             run: format!("{time:032x}-{:08x}", std::process::id()),
             recorder: Arc::default(),
+            radar,
         }
     }
 
@@ -636,8 +648,13 @@ impl Engine {
         description: &str,
         selected: Option<u32>,
     ) -> Result<String, &'static str> {
+        // Monitoring boundaries take the lifecycle lock before the recorder lock.
+        let radar = self
+            .radar
+            .as_ref()
+            .map_or(IncidentCache::Disabled, |radar| radar.incident_cache());
         let (mut recorder, time) = self.lock();
-        recorder.start(time, &self.run, title, description, selected)
+        recorder.start(time, &self.run, title, description, selected, radar)
     }
 
     pub(crate) fn set_paused(&self, paused: bool) -> Result<(), &'static str> {

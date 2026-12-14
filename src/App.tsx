@@ -11,6 +11,7 @@ import {
   useNetworkSnapshot,
 } from "./network"
 import { VpnOverview, VpnView, VpnConnections, useVpnSnapshot } from "./vpn"
+import { RadarDashboard } from "./radar"
 import { defaults, parsePreferences, preferencesKey } from "./presentation"
 import type { Preferences } from "./presentation"
 import { navigation, strings } from "./strings"
@@ -313,6 +314,8 @@ export function App() {
                 <VpnView {...vpn} />
               ) : section === "Connections" ? (
                 <VpnConnections {...vpn} />
+              ) : section === "Radar" ? (
+                <RadarDashboard active={active} />
               ) : section === "Incidents" ? (
                 <IncidentsView {...incidents} paused={paused} />
               ) : section === "Settings" ? (

@@ -1,0 +1,50 @@
+.radar-filters,
+.radar-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.radar-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.radar-facts dd {
+  margin: var(--space-1) 0 0;
+}
+
+.radar-metrics dd {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.radar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-series {
+  max-inline-size: 22rem;
+  padding: var(--space-2) var(--space-4);
+}
+
+.radar-chart-time {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
