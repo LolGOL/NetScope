@@ -15,10 +15,12 @@ Pre-release for Windows 11 x64.
 - Windows tray, global hotkey, notifications, launch at sign-in, wake from sleep with Radar enabled, native 125–150% DPI and font rendering, and window recovery after disconnecting a second monitor.
 - Local capture when the Radar API is unavailable, followed by replay and JSON, Markdown and CSV export with Windows networking disconnected. Replay and export were exercised with WebView2 in offline mode.
 
-The timing and completeness of Radar measurements, the scope and thresholds of nested samples, upstream caching, and live rate-limit and service-error behavior remain partially confirmed. [Validation report](https://github.com/LolGOL/NetScope/blob/v0.1.0-alpha.8/docs/STAGE_09_E.md)
+The timing and completeness of Radar measurements, the scope and thresholds of nested samples, upstream caching, and live rate-limit and service-error behavior remain partially confirmed. [Validation report](https://github.com/LolGOL/NetScope/blob/main/docs/STAGE_09_E.md)
 
 ## Windows x64 download
 
 Verify `NetScope-0.1.0-alpha.8-windows-x64.zip` against `SHA256SUMS.txt` before extracting it. Then verify the extracted EXE against the same manifest. Run it from a standard Windows account with Microsoft Edge WebView2 Runtime installed. The EXE is unsigned.
+
+The SHA-256 of `SHA256SUMS.txt` is `cb2b60f30f673fa01e7e48207d3b7a0fb8785395b70e0b343aebaf7b5a54c650`.
 
 The ZIP includes the NetScope MIT license, third-party notices, Rust standard library notices and the corresponding source archives for MPL 2.0 components.

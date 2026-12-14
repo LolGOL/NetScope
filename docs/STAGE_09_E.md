@@ -19,7 +19,7 @@ EXE имеет архитектуру x64 и версию 0.1.0-alpha.8. Под�
 | --- | --- |
 | `NetScope-0.1.0-alpha.8-windows-x64.exe` | `7eac569b5cbaf6cb302007f2bfa25704121c8bd183b06184d38082ca6605e962` |
 | `NetScope-0.1.0-alpha.8-windows-x64.zip` | `0febd8ec54735a4d7ace2ec09b83e86bf5082a0adc8a6190150bb707e542b1db` |
-| `SHA256SUMS.txt` | `cb2b60f30f673fa01e7e48207d3b7a0fb8785395b70e0b343aebafa7b5a54c650` |
+| `SHA256SUMS.txt` | `cb2b60f30f673fa01e7e48207d3b7a0fb8785395b70e0b343aebaf7b5a54c650` |
 
 ## Известные ограничения
 
