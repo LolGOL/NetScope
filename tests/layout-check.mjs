@@ -27,6 +27,7 @@ const pages = [
   "Settings",
 ]
 const sizes = [
+  [520, 440],
   [600, 900],
   [800, 600],
   [900, 650],
@@ -333,6 +334,28 @@ try {
           }
           if (page === "Incidents" && state.width <= 610)
             assert.equal(state.form, 1)
+          if (page === "Settings")
+            assert.deepEqual(
+              await dom(() =>
+                [
+                  "minimize-to-tray",
+                  "close-to-tray",
+                  "incident-notifications",
+                  "incident-hotkey-enabled",
+                  "incident-hotkey",
+                ].map((id) => {
+                  const input = document.getElementById(id)
+                  return [input?.type, input?.labels?.[0]?.textContent]
+                }),
+              ),
+              [
+                ["checkbox", "Minimize to tray"],
+                ["checkbox", "Close to tray"],
+                ["checkbox", "Incident notifications"],
+                ["checkbox", "Global incident hotkey"],
+                ["text", "Combination"],
+              ],
+            )
         }
       }
     }

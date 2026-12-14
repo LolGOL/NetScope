@@ -5,6 +5,7 @@ import { navigation, strings } from "./strings"
 import type { Section } from "./strings"
 
 export const PreferencesContext = createContext(defaults)
+export const WindowActiveContext = createContext(true)
 
 const paths: Record<(typeof navigation)[Section]["icon"] | "sidebar", string> =
   {

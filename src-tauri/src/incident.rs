@@ -7,7 +7,7 @@ pub(crate) use storage::{Export, Format, Listing, Store};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
-    collections::{BTreeMap, VecDeque},
+    collections::{BTreeMap, BTreeSet, VecDeque},
     sync::{Arc, Mutex, MutexGuard},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -222,6 +222,8 @@ struct History {
     bytes: usize,
     baseline: BTreeMap<StateKey, Row>,
     limited_at: Option<u64>,
+    resumed_at: Option<u64>,
+    first_sample_after_resume: Option<u64>,
 }
 
 impl History {
@@ -247,8 +249,15 @@ impl History {
     }
 
     fn coverage(&self, now: u64) -> u64 {
+        let since_resume = if self.resumed_at.is_some() {
+            self.first_sample_after_resume
+                .map_or(0, |at| now.saturating_sub(at))
+        } else {
+            BEFORE
+        };
         now.min(BEFORE)
             .min(self.limited_at.map_or(BEFORE, |at| now.saturating_sub(at)))
+            .min(since_resume)
     }
 
     fn bytes(&self) -> usize {
@@ -262,10 +271,13 @@ struct Recorder {
     states: BTreeMap<StateKey, Value>,
     active: Option<Pending>,
     recent: VecDeque<Incident>,
+    saved: BTreeSet<String>,
     phase: Option<Phase>,
     last_id: u64,
     serial: u64,
     interface_ids: Vec<u32>,
+    paused: bool,
+    suspended: bool,
 }
 
 impl Recorder {
@@ -352,6 +364,12 @@ impl Recorder {
         selected: Option<u32>,
     ) -> Result<String, &'static str> {
         self.finish_due(time);
+        if self.suspended {
+            return Err("Monitoring is waiting for Windows to resume.");
+        }
+        if self.paused {
+            return Err("Resume monitoring before starting a capture.");
+        }
         if self.active.is_some() {
             return Err("A capture is already running.");
         }
@@ -391,8 +409,15 @@ impl Recorder {
                 observations: Vec::new(),
             },
         };
-        if time.monotonic_ms < BEFORE {
+        if pending.incident.history_ms < BEFORE {
             pending.incident.incomplete.push("short_history".into());
+        }
+        if self
+            .history
+            .resumed_at
+            .is_some_and(|at| time.monotonic_ms - at < BEFORE)
+        {
+            pending.incident.incomplete.push("monitoring_gap".into());
         }
         if self.history.limited_at.is_some() {
             pending.incident.incomplete.push("history_limit".into());
@@ -487,7 +512,11 @@ impl Recorder {
         incident.observations = summarize(&incident);
         self.phase = Some(incident.phase);
         self.recent.push_front(incident);
-        self.recent.truncate(RECENT_LIMIT);
+        if self.recent.len() > RECENT_LIMIT
+            && let Some(expired) = self.recent.pop_back()
+        {
+            self.saved.remove(&expired.id);
+        }
     }
 }
 
@@ -611,6 +640,54 @@ impl Engine {
         recorder.start(time, &self.run, title, description, selected)
     }
 
+    pub(crate) fn set_paused(&self, paused: bool) -> Result<(), &'static str> {
+        let (mut recorder, now) = self.lock();
+        recorder.finish_due(now);
+        if recorder.active.is_some() {
+            return Err("Stop the current capture before pausing monitoring.");
+        }
+        recorder.paused = paused;
+        recorder.interface_ids.clear();
+        if !paused {
+            recorder.history.resumed_at = Some(now.monotonic_ms);
+            recorder.history.first_sample_after_resume = None;
+        }
+        for source in SOURCES {
+            recorder.availability(now, source, Availability::Unknown, Value::Null);
+        }
+        recorder.record(
+            now,
+            Source::Interfaces,
+            Category::MeasurementGap,
+            None,
+            json!({"reason": if paused { "monitoring_paused" } else { "monitoring_resumed" }}),
+        );
+        Ok(())
+    }
+
+    #[cfg(any(windows, test))]
+    pub(crate) fn power_boundary(&self, suspended: bool) {
+        let (mut recorder, now) = self.lock();
+        recorder.suspended = suspended;
+        if let Some(active) = &mut recorder.active {
+            active.incident.incomplete.push("system_sleep".into());
+            recorder.finish(now, false);
+        }
+        recorder.interface_ids.clear();
+        recorder.history.resumed_at = Some(now.monotonic_ms);
+        recorder.history.first_sample_after_resume = None;
+        for source in SOURCES {
+            recorder.availability(now, source, Availability::Unknown, Value::Null);
+        }
+        recorder.record(
+            now,
+            Source::Interfaces,
+            Category::MeasurementGap,
+            None,
+            json!({"reason": if suspended { "system_suspended" } else { "system_resumed" }}),
+        );
+    }
+
     pub(crate) fn stop(&self) -> Result<(), &'static str> {
         let (mut recorder, time) = self.lock();
         recorder.finish_due(time);
@@ -631,13 +708,46 @@ impl Engine {
         Status {
             phase: recorder.phase.unwrap_or(Phase::Idle),
             remaining_ms,
-            history_ms: recorder.history.coverage(now.monotonic_ms),
+            history_ms: if recorder.paused {
+                0
+            } else {
+                recorder.history.coverage(now.monotonic_ms)
+            },
             buffer_rows: recorder.history.rows.len() + recorder.history.baseline.len(),
             buffer_bytes: recorder.history.bytes(),
             buffer_limited: recorder.history.limited_at.is_some(),
             interface_ids: recorder.interface_ids.clone(),
             recent: recorder.recent.iter().map(Overview::from).collect(),
         }
+    }
+
+    pub(crate) fn is_capturing(&self) -> bool {
+        let (mut recorder, now) = self.lock();
+        recorder.finish_due(now);
+        recorder.active.is_some()
+    }
+
+    pub(crate) fn has_unsaved_capture(&self) -> bool {
+        let (mut recorder, now) = self.lock();
+        recorder.finish_due(now);
+        recorder.active.is_some()
+            || recorder
+                .recent
+                .iter()
+                .any(|capture| !recorder.saved.contains(&capture.id))
+    }
+
+    pub(crate) fn mark_saved(&self, id: &str, saved: bool) {
+        let (mut recorder, _) = self.lock();
+        if saved && recorder.recent.iter().any(|capture| capture.id == id) {
+            recorder.saved.insert(id.to_owned());
+        } else {
+            recorder.saved.remove(id);
+        }
+    }
+
+    pub(crate) fn completed_with_full_coverage(&self) -> bool {
+        self.lock().0.phase == Some(Phase::Completed)
     }
 
     pub(crate) fn get(&self, id: &str) -> Option<Incident> {
@@ -657,6 +767,15 @@ pub(crate) struct Batch<'a> {
 }
 
 impl Batch<'_> {
+    pub(crate) fn system_sample(&mut self) {
+        let history = &mut self.recorder.history;
+        if history.resumed_at.is_some() {
+            history
+                .first_sample_after_resume
+                .get_or_insert(self.time.monotonic_ms);
+        }
+    }
+
     pub(crate) fn row(
         &mut self,
         source: Source,

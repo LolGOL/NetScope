@@ -1,7 +1,7 @@
 import { memo, useContext, useEffect, useMemo, useRef, useState } from "react"
 import type { Sample } from "./ipc"
 import { formatRate } from "./presentation"
-import { PreferencesContext } from "./ui"
+import { PreferencesContext, WindowActiveContext } from "./ui"
 
 const windowMs = 60_000
 const directions = [
@@ -29,6 +29,7 @@ export const TrafficChart = memo(function TrafficChart({
   id?: string
 }) {
   const { units, theme } = useContext(PreferencesContext)
+  const active = useContext(WindowActiveContext)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [pointer, setPointer] = useState<number>()
   const { points, hasData, peak } = useMemo(() => {
@@ -69,6 +70,7 @@ export const TrafficChart = memo(function TrafficChart({
       : undefined
 
   useEffect(() => {
+    if (!active) return
     const element = canvas.current
     const context = element?.getContext("2d")
     if (!element || !context) return
@@ -145,7 +147,7 @@ export const TrafficChart = memo(function TrafficChart({
       media.removeEventListener("change", draw)
       dpi.removeEventListener("change", draw)
     }
-  }, [points, peak, inspected, theme])
+  }, [active, points, peak, inspected, theme])
 
   return (
     <figure className="traffic-chart">

@@ -1,4 +1,4 @@
-Уведомления сторонних компонентов NetScope 0.1.0-alpha.6
+Уведомления сторонних компонентов NetScope 0.1.0-alpha.7
 
 Область — архив Windows x64 MSVC и сопроводительные материалы к исходникам.
 Собственный код NetScope лицензируется отдельно, см. LICENSE.
@@ -25,22 +25,22 @@ mpl-source/ архива Windows. В него входят оригинальн�
 ---------------------
 
 @tauri-apps/api 2.13.0 [Apache-2.0 OR MIT] — LICENSE-APACHE-2.0 (T043), LICENSE-MIT (T110)
-react 19.3.1 [MIT] — LICENSE (T134)
-react-dom 19.3.1 [MIT] — LICENSE (T134)
-scheduler 0.28.0 [MIT] — LICENSE (T134)
-vite 8.4.2 [MIT, полифил modulepreload] — LICENSE.md, Vite core license (T135)
-rolldown 1.4.0 [MIT, вспомогательный код сборщика] — LICENSE (T136), THIRD-PARTY-LICENSE (T137)
+react 19.3.1 [MIT] — LICENSE (T139)
+react-dom 19.3.1 [MIT] — LICENSE (T139)
+scheduler 0.28.0 [MIT] — LICENSE (T139)
+vite 8.4.2 [MIT, полифил modulepreload] — LICENSE.md, Vite core license (T140)
+rolldown 1.4.0 [MIT, вспомогательный код сборщика] — LICENSE (T141), THIRD-PARTY-LICENSE (T142)
 
 Rust 1.100.1 (20ddd0171)
 -----------------------
 Стандартная библиотека Rust, её зависимости и уведомления об авторских
 правах: licenses/Rust-COPYRIGHT-library.html.
-Основные лицензии Rust: MIT (T140), Apache-2.0 (T141).
+Основные лицензии Rust: MIT (T145), Apache-2.0 (T146).
 
 WebView2 SDK 1.0.3800.47
 -----------------------
-Microsoft WebView2LoaderStatic для x64 — LICENSE.txt (T138),
-NOTICE.txt (T139) из Microsoft.Web.WebView2 1.0.3800.47.
+Microsoft WebView2LoaderStatic для x64 — LICENSE.txt (T143),
+NOTICE.txt (T144) из Microsoft.Web.WebView2 1.0.3800.47.
 https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47
 WebView2 Runtime устанавливается отдельно.
 
@@ -183,6 +183,7 @@ sha2 0.11.3 [MIT OR Apache-2.0] — LICENSE-APACHE (T014), LICENSE-MIT (T099)
 simd-adler32 0.3.10 [MIT] — LICENSE.md (T100)
 siphasher 1.0.5 [MIT OR Apache-2.0] — COPYING (T101), LICENSE-APACHE (T102), LICENSE-MIT (T103)
 smallvec 1.16.6 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T104)
+socket2 0.6.7 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T019)
 stable_deref_trait 1.2.1 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T105)
 string_cache 0.11.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T106)
 strsim 0.11.1 [MIT] — LICENSE (T107)
@@ -193,56 +194,61 @@ tao 0.38.0 [Apache-2.0] — LICENSE (T029), LICENSE.spdx (T109)
 tauri 2.13.1 [Apache-2.0 OR MIT] — LICENSE-APACHE-2.0 (T043), LICENSE-MIT (T110)
 tauri-codegen 2.8.1 [Apache-2.0 OR MIT] — LICENSE-APACHE-2.0 (T043), LICENSE-MIT (T110)
 tauri-macros 2.8.1 [Apache-2.0 OR MIT] — LICENSE-APACHE-2.0 (T043), LICENSE-MIT (T110)
+tauri-plugin-single-instance 2.5.5 [Apache-2.0 OR MIT] — LICENSE_APACHE-2.0 (T043), LICENSE_MIT (T111), LICENSE.spdx (T112)
 tauri-runtime 2.13.1 [Apache-2.0 OR MIT] — LICENSE-APACHE-2.0 (T043), LICENSE-MIT (T110)
 tauri-runtime-wry 2.14.0 [Apache-2.0 OR MIT] — LICENSE-APACHE-2.0 (T043), LICENSE-MIT (T110)
 tauri-utils 2.11.1 [Apache-2.0 OR MIT] — LICENSE-APACHE-2.0 (T043), LICENSE-MIT (T110)
-tendril 0.5.1 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T111)
+tendril 0.5.1 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T113)
 thiserror 2.0.21 [MIT OR Apache-2.0] — LICENSE-APACHE (T008), LICENSE-MIT (T003)
 thiserror-impl 2.0.21 [MIT OR Apache-2.0] — LICENSE-APACHE (T008), LICENSE-MIT (T003)
-time 0.3.55 [MIT OR Apache-2.0] — LICENSE-Apache (T043), LICENSE-MIT (T112)
-time-core 0.1.9 [MIT OR Apache-2.0] — LICENSE-Apache (T043), LICENSE-MIT (T112)
-time-macros 0.2.32 [MIT OR Apache-2.0] — LICENSE-Apache (T043), LICENSE-MIT (T112)
+time 0.3.55 [MIT OR Apache-2.0] — LICENSE-Apache (T043), LICENSE-MIT (T114)
+time-core 0.1.9 [MIT OR Apache-2.0] — LICENSE-Apache (T043), LICENSE-MIT (T114)
+time-macros 0.2.32 [MIT OR Apache-2.0] — LICENSE-Apache (T043), LICENSE-MIT (T114)
 tinystr 0.8.5 [Unicode-3.0] — LICENSE (T059)
-tokio 1.54.2 [MIT] — LICENSE (T113)
+tokio 1.54.2 [MIT] — LICENSE (T115)
 toml 1.2.3+spec-1.1.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T094), LICENSE-MIT (T095)
 toml_datetime 1.1.3+spec-1.1.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T094), LICENSE-MIT (T095)
 toml_parser 1.1.7+spec-1.1.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T094), LICENSE-MIT (T095)
 toml_writer 1.2.0+spec-1.1.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T094), LICENSE-MIT (T095)
+tracing 0.1.44 [MIT] — LICENSE (T116)
+tracing-attributes 0.1.32 [MIT] — LICENSE (T116)
+tracing-core 0.1.37 [MIT] — LICENSE (T116), src/spin/LICENSE (T117)
+tray-icon 0.27.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T076), LICENSE.spdx (T118)
 typeid 1.0.3 [MIT OR Apache-2.0] — LICENSE-APACHE (T008), LICENSE-MIT (T003)
-typenum 1.20.1 [MIT OR Apache-2.0] — LICENSE (T114), LICENSE-APACHE (T115), LICENSE-MIT (T116)
-unicode-ident 1.0.27 [(MIT OR Apache-2.0) AND Unicode-3.0] — LICENSE-APACHE (T008), LICENSE-MIT (T003), LICENSE-UNICODE (T117)
-unicode-segmentation 1.14.0 [MIT OR Apache-2.0] — COPYRIGHT (T118), LICENSE-APACHE (T009), LICENSE-MIT (T053)
+typenum 1.20.1 [MIT OR Apache-2.0] — LICENSE (T119), LICENSE-APACHE (T120), LICENSE-MIT (T121)
+unicode-ident 1.0.27 [(MIT OR Apache-2.0) AND Unicode-3.0] — LICENSE-APACHE (T008), LICENSE-MIT (T003), LICENSE-UNICODE (T122)
+unicode-segmentation 1.14.0 [MIT OR Apache-2.0] — COPYRIGHT (T123), LICENSE-APACHE (T009), LICENSE-MIT (T053)
 url 2.5.9 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T061)
-urlpattern 0.6.0 [MIT] — LICENSE (T119)
-utf_types 1.0.0 [Apache-2.0 OR MIT] — COPYRIGHT (T120), LICENSE-APACHE (T102), LICENSE-MIT (T121)
-utf8_iter 1.1.0 [Apache-2.0 OR MIT] — COPYRIGHT (T122), LICENSE-APACHE (T102), LICENSE-MIT (T121)
-uuid 1.29.3 [Apache-2.0 OR MIT] — LICENSE-APACHE (T009), LICENSE-MIT (T123)
+urlpattern 0.6.0 [MIT] — LICENSE (T124)
+utf_types 1.0.0 [Apache-2.0 OR MIT] — COPYRIGHT (T125), LICENSE-APACHE (T102), LICENSE-MIT (T126)
+utf8_iter 1.1.0 [Apache-2.0 OR MIT] — COPYRIGHT (T127), LICENSE-APACHE (T102), LICENSE-MIT (T126)
+uuid 1.29.3 [Apache-2.0 OR MIT] — LICENSE-APACHE (T009), LICENSE-MIT (T128)
 walkdir 2.5.1 [Unlicense/MIT] — COPYING (T004), LICENSE-MIT (T005), UNLICENSE (T006)
 web_atoms 0.3.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T009), LICENSE-MIT (T054)
-web-time 1.1.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T124), LICENSE-MIT (T125)
-webview2-com 0.39.1 [MIT] — LICENSE из репозитория webview2-rs (T126)
-webview2-com-macros 0.8.1 [MIT] — LICENSE из репозитория webview2-rs (T126)
-webview2-com-sys 0.39.1 [MIT] — LICENSE из репозитория webview2-rs (T126)
+web-time 1.1.0 [MIT OR Apache-2.0] — LICENSE-APACHE (T129), LICENSE-MIT (T130)
+webview2-com 0.39.1 [MIT] — LICENSE из репозитория webview2-rs (T131)
+webview2-com-macros 0.8.1 [MIT] — LICENSE из репозитория webview2-rs (T131)
+webview2-com-sys 0.39.1 [MIT] — LICENSE из репозитория webview2-rs (T131)
 winapi-util 0.1.11 [Unlicense OR MIT] — COPYING (T004), LICENSE-MIT (T091), UNLICENSE (T006)
-window-vibrancy 0.8.1 [Apache-2.0 OR MIT] — LICENSE-APACHE (T009), LICENSE-MIT (T127), LICENSE.spdx (T128)
-windows 0.62.2 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-collections 0.3.2 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-core 0.62.2 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-future 0.3.2 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-implement 0.60.2 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-interface 0.59.3 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-link 0.101.0 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-link 0.2.1 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-numerics 0.3.1 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-result 0.4.1 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-strings 0.5.1 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-sys 0.101.0 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-sys 0.61.2 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-threading 0.2.1 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-windows-version 0.1.7 [MIT OR Apache-2.0] — license-apache-2.0 (T129), license-mit (T130)
-winnow 1.0.5 [MIT] — LICENSE-MIT (T131)
+window-vibrancy 0.8.1 [Apache-2.0 OR MIT] — LICENSE-APACHE (T009), LICENSE-MIT (T132), LICENSE.spdx (T133)
+windows 0.62.2 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-collections 0.3.2 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-core 0.62.2 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-future 0.3.2 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-implement 0.60.2 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-interface 0.59.3 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-link 0.101.0 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-link 0.2.1 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-numerics 0.3.1 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-result 0.4.1 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-strings 0.5.1 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-sys 0.101.0 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-sys 0.61.2 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-threading 0.2.1 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+windows-version 0.1.7 [MIT OR Apache-2.0] — license-apache-2.0 (T134), license-mit (T135)
+winnow 1.0.5 [MIT] — LICENSE-MIT (T136)
 writeable 0.6.4 [Unicode-3.0] — LICENSE (T059)
-wry 0.58.2 [Apache-2.0 OR MIT] — LICENSE-APACHE (T009), LICENSE-MIT (T132), LICENSE.spdx (T133)
+wry 0.58.2 [Apache-2.0 OR MIT] — LICENSE-APACHE (T009), LICENSE-MIT (T137), LICENSE.spdx (T138)
 yoke 0.8.4 [Unicode-3.0] — LICENSE (T059)
 yoke-derive 0.8.4 [Unicode-3.0] — LICENSE (T059)
 zerofrom 0.1.8 [Unicode-3.0] — LICENSE (T059)
@@ -7924,6 +7930,53 @@ SOFTWARE.
 
 [T111]
 
+MIT License
+
+Copyright (c) 2017 - Present The Tauri Programme in the Commons Conservancy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+[T112]
+
+SPDXVersion: SPDX-2.1
+DataLicense: CC0-1.0
+PackageName: tauri
+DataFormat: SPDXRef-1
+PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
+PackageHomePage: https://tauri.app
+PackageLicenseDeclared: Apache-2.0
+PackageLicenseDeclared: MIT
+PackageCopyrightText: 2019-2022, The Tauri Programme in the Commons Conservancy
+PackageSummary: <text>Tauri is a rust project that enables developers to make secure
+and small desktop applications using a web frontend.
+                </text>
+PackageComment: <text>The package includes the following libraries; see
+Relationship information.
+                </text>
+Created: 2019-05-20T09:00:00Z
+PackageDownloadLocation: git://github.com/tauri-apps/tauri
+PackageDownloadLocation: git+https://github.com/tauri-apps/tauri.git
+PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
+Creator: Person: Daniel Thompson-Yvetot
+
+[T113]
+
 Copyright (c) 2015 Keegan McAllister
 
 Permission is hereby granted, free of charge, to any
@@ -7950,7 +8003,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-[T112]
+[T114]
 
 Copyright (c) Jacob Pratt et al.
 
@@ -7972,7 +8025,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T113]
+[T115]
 
 MIT License
 
@@ -7996,11 +8049,85 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T114]
+[T116]
+
+Copyright (c) 2019 Tokio Contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+[T117]
+
+The MIT License (MIT)
+
+Copyright (c) 2014 Mathijs van de Nes
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+[T118]
+
+SPDXVersion: SPDX-2.1
+DataLicense: CC0-1.0
+PackageName: tray-icon
+DataFormat: SPDXRef-1
+PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
+PackageHomePage: https://tauri.app
+PackageLicenseDeclared: Apache-2.0
+PackageLicenseDeclared: MIT
+PackageCopyrightText: 2020-2022, The Tauri Programme in the Commons Conservancy
+PackageSummary: <text>Create tray icons for desktop applications.
+                </text>
+PackageComment: <text>The package includes the following libraries; see
+Relationship information.
+                </text>
+Created: 2022-12-05T09:00:00Z
+PackageDownloadLocation: git://github.com/tauri-apps/tray-icon
+PackageDownloadLocation: git+https://github.com/tauri-apps/tray-icon.git
+PackageDownloadLocation: git+ssh://github.com/tauri-apps/tray-icon.git
+Creator: Person: Daniel Thompson-Yvetot
+
+[T119]
 
 MIT OR Apache-2.0
 
-[T115]
+[T120]
 
                               Apache License
                         Version 2.0, January 2004
@@ -8204,7 +8331,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-[T116]
+[T121]
 
 The MIT License (MIT)
 
@@ -8228,7 +8355,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T117]
+[T122]
 
 UNICODE LICENSE V3
 
@@ -8270,7 +8397,7 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
-[T118]
+[T123]
 
 Licensed under the Apache License, Version 2.0
 <LICENSE-APACHE or
@@ -8280,7 +8407,7 @@ at your option. All files in the project carrying such
 notice may not be copied, modified, or distributed except
 according to those terms.
 
-[T119]
+[T124]
 
 MIT License
 
@@ -8304,7 +8431,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T120]
+[T125]
 
 Copyright Mozilla Foundation
 
@@ -8327,7 +8454,7 @@ limitations under the Licenses.
 Test code is dedicated to the Public Domain when so designated (see
 the individual files for PD/CC0-dedicated sections).
 
-[T121]
+[T126]
 
 Copyright Mozilla Foundation
 
@@ -8355,7 +8482,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-[T122]
+[T127]
 
 Copyright Mozilla Foundation
 
@@ -8400,7 +8527,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
-[T123]
+[T128]
 
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
@@ -8429,7 +8556,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-[T124]
+[T129]
 
                                  Apache License
                            Version 2.0, January 2004
@@ -8633,7 +8760,7 @@ DEALINGS IN THE SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-[T125]
+[T130]
 
 MIT License
 
@@ -8657,7 +8784,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T126]
+[T131]
 
 MIT License
 
@@ -8681,7 +8808,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T127]
+[T132]
 
 MIT License
 
@@ -8705,7 +8832,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T128]
+[T133]
 
 SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
@@ -8727,7 +8854,7 @@ PackageDownloadLocation: git+https://github.com/tauri-apps/window-vibrancy.git
 PackageDownloadLocation: git+ssh://github.com/tauri-apps/window-vibrancy.git
 Creator: Person: Daniel Thompson-Yvetot
 
-[T129]
+[T134]
 
                                  Apache License
                            Version 2.0, January 2004
@@ -8931,7 +9058,7 @@ Creator: Person: Daniel Thompson-Yvetot
    See the License for the specific language governing permissions and
    limitations under the License.
 
-[T130]
+[T135]
 
     MIT License
 
@@ -8955,7 +9082,7 @@ Creator: Person: Daniel Thompson-Yvetot
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
 
-[T131]
+[T136]
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -8976,7 +9103,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-[T132]
+[T137]
 
 MIT License
 
@@ -9000,7 +9127,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T133]
+[T138]
 
 SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
@@ -9023,7 +9150,7 @@ PackageDownloadLocation: git+https://github.com/tauri-apps/wry.git
 PackageDownloadLocation: git+ssh://github.com/tauri-apps/wry.git
 Creator: Person: Daniel Thompson-Yvetot
 
-[T134]
+[T139]
 
 MIT License
 
@@ -9047,7 +9174,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T135]
+[T140]
 
 # Vite core license
 Vite is released under the MIT license:
@@ -9074,7 +9201,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[T136]
+[T141]
 
 MIT License
 
@@ -9102,7 +9229,7 @@ end of terms and conditions
 
 The licenses of externally maintained libraries from which parts of the Software is derived are listed [here](https://github.com/rolldown/rolldown/blob/main/THIRD-PARTY-LICENSE).
 
-[T137]
+[T142]
 
 The MIT License (MIT)
 
@@ -9718,7 +9845,7 @@ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
-[T138]
+[T143]
 
 Copyright (C) Microsoft Corporation. All rights reserved.
 
@@ -9748,7 +9875,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-[T139]
+[T144]
 
 NOTICES AND INFORMATION
 Do Not Translate or Localize
@@ -9836,7 +9963,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---------------------------------------------------------
 
-[T140]
+[T145]
 
 MIT License
 
@@ -9848,7 +9975,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-[T141]
+[T146]
 
 Apache License
 Version 2.0, January 2004

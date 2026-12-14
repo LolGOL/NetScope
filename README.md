@@ -44,16 +44,24 @@ Select **Capture Incident** in **Overview** or **Incidents**. NetScope retains u
 
 NetScope is designed for a standard Windows account. It reads operating-system and optional VPN telemetry without packet capture, TLS interception, or network configuration changes. Observation history stays in memory by default. Saving or exporting writes local files on request. Redacted exports still contain timing and traffic patterns. Review every export before sharing it. [Data handling (Russian)](docs/SECURITY.md) · [Security reporting](SECURITY.md)
 
-## Installation and requirements
+## Desktop Experience
 
-Use Windows 11 x64 with Microsoft Edge WebView2 Runtime installed. Download `NetScope-0.1.0-alpha.6-windows-x64.zip` and `SHA256SUMS.txt` from [Releases](../../releases). Use `Get-FileHash -Algorithm SHA256` in PowerShell to check the ZIP against `SHA256SUMS.txt` before extracting it. Then check the extracted `NetScope-0.1.0-alpha.6-windows-x64.exe` against its entry in the same list and launch it. This alpha build is unsigned. The app uses the Windows user data directory for saved incidents and exports.
+Use the Windows tray icon to restore the single NetScope window, start a capture, open Incidents or Settings, pause monitoring, or exit. Monitoring continues while the window is hidden. Resuming monitoring starts a fresh rate baseline and marks the gap in the capture history.
 
-To build from source, use the MSVC Rust toolchain, Visual C++ Build Tools with the Windows SDK, and the Node.js and npm versions declared in [package.json](package.json).
+In **Settings → Desktop**, you can enable a global capture hotkey, capture notifications, minimize or close to tray, and launch at Windows sign-in. These options are off by default. Windows startup applies to the current user. Select **Register this copy** if you move a registered EXE.
+
+NetScope restores its window placement within the available work area. After a sleep boundary it starts a fresh monitoring interval and marks an interrupted incident as partial. Before exiting, NetScope warns about active and completed unsaved captures.
+
+## Run or build
+
+The Windows x64 EXE contains the UI and requires the Microsoft Edge WebView2 Runtime. Run it from a standard Windows account. For alpha.7, check the SHA-256 of `NetScope-0.1.0-alpha.7-windows-x64.zip` before extraction, then check the extracted `NetScope-0.1.0-alpha.7-windows-x64.exe` against the same `SHA256SUMS.txt`. The candidate is unsigned.
+
+Building requires Rust MSVC, Visual C++ Build Tools, a Windows SDK, Node.js and npm. The release script runs in PowerShell 7.3 or later and uses cached Cargo dependencies. On a fresh checkout, fill the Cargo cache before running it.
 
 ```powershell
 npm.cmd ci
-npm.cmd run tauri -- build --no-bundle -- --locked
-& .\src-tauri\target\release\netscope.exe
+cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+./scripts/Build-Exe.ps1
 ```
 
 ## Usage
@@ -66,7 +74,6 @@ npm.cmd run tauri -- build --no-bundle -- --locked
 
 - VPN and direct counters are displayed as raw values because their units are unconfirmed.
 - Full TCP/UDP connection monitoring is unavailable. The passive sources have limited coverage and cannot identify the resolver an application actually used.
-- Behavior after Windows sleep and on a clean Windows installation has yet to be verified. WebView2 Runtime is required.
 - The EXE has no Authenticode signature. Portable operation has yet to be validated.
 
 ## License
@@ -79,4 +86,6 @@ Dependency licenses and attribution are documented in [Third-party notices](THIR
 
 ## Project status
 
-**0.1.0-alpha.6** is the first public alpha. This is a preliminary release for evaluation and feedback. Portable operation and broader diagnostic coverage are future work. [Changelog](CHANGELOG.md) · [Roadmap (Russian)](ROADMAP.md) · [Alpha validation (Russian)](docs/ALPHA_VALIDATION.md)
+This source snapshot is **0.1.0-alpha.7** (Desktop Experience). See Releases for published Windows builds. [Release validation](docs/STAGE_08_D.md) · [Public releases](https://github.com/LolGOL/NetScope/releases)
+
+[Changelog](CHANGELOG.md) · [Roadmap (Russian)](ROADMAP.md) · [Development checks (Russian)](docs/DEVELOPMENT.md)

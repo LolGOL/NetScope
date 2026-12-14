@@ -219,6 +219,12 @@ impl Journal {
             uncertain,
         };
         for (key, row) in rows.into_iter().rev().take(JOURNAL_LIMIT).rev() {
+            if snapshot
+                .resumed_at_ms
+                .is_some_and(|resumed| row.at_ms < resumed)
+            {
+                continue;
+            }
             if !self.seen.insert(key) {
                 continue;
             }

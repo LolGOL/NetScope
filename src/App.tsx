@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { getCurrentWindow } from "@tauri-apps/api/window"
+import { DesktopSettings, useDesktopLifecycle } from "./desktop"
 import { getAppInfo } from "./ipc"
 import type { AppInfo } from "./ipc"
 import { CaptureShortcut, IncidentsView, useIncidentStatus } from "./incidents"
@@ -22,6 +23,7 @@ import {
   NavigationItem,
   PageHeader,
   PreferencesContext,
+  WindowActiveContext,
 } from "./ui"
 
 const sections = (Object.keys(navigation) as Section[]).filter(
@@ -175,9 +177,10 @@ export function App() {
   const [saveError, setSaveError] = useState(false)
   const [nativeThemeError, setNativeThemeError] = useState(false)
   const content = useRef<HTMLElement>(null)
-  const network = useNetworkSnapshot()
-  const vpn = useVpnSnapshot()
-  const incidents = useIncidentStatus()
+  const { active, paused, recording } = useDesktopLifecycle(navigate)
+  const network = useNetworkSnapshot(active)
+  const vpn = useVpnSnapshot(active)
+  const incidents = useIncidentStatus(active)
   const compact = preferences.sidebar === "compact"
 
   function update(value: Partial<Preferences>) {
@@ -269,18 +272,28 @@ export function App() {
           <main ref={content} className="workspace">
             <div className="page">
               <PageHeader section={section} />
+              {(paused || recording) && (
+                <p className="message" role="status">
+                  {recording
+                    ? "Recording incident. Open Incidents to view or stop the capture."
+                    : "Monitoring paused. Network and VPN data are from the last observation."}
+                </p>
+              )}
               {section === "Overview" ? (
                 <div className="overview-layout">
-                  <NetworkView
-                    section={section}
-                    {...network}
-                    selected={selected}
-                    select={setSelected}
-                  />
+                  <WindowActiveContext.Provider value={active}>
+                    <NetworkView
+                      section={section}
+                      {...network}
+                      selected={selected}
+                      select={setSelected}
+                    />
+                  </WindowActiveContext.Provider>
                   <div className="overview-grid">
                     <VpnOverview {...vpn} />
                     <CaptureShortcut
                       {...incidents}
+                      paused={paused}
                       open={() => navigate("Incidents")}
                     />
                     <NetworkSources snapshot={network.snapshot} />
@@ -301,7 +314,7 @@ export function App() {
               ) : section === "Connections" ? (
                 <VpnConnections {...vpn} />
               ) : section === "Incidents" ? (
-                <IncidentsView {...incidents} />
+                <IncidentsView {...incidents} paused={paused} />
               ) : section === "Settings" ? (
                 <>
                   <Appearance
@@ -314,6 +327,7 @@ export function App() {
                       .filter(Boolean)
                       .join(" ")}
                   />
+                  <DesktopSettings paused={paused} recording={recording} />
                   <ApplicationDetails />
                   <NetworkDiagnostics snapshot={network.snapshot} />
                 </>

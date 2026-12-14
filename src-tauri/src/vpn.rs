@@ -6,7 +6,10 @@ mod project;
 #[cfg(test)]
 mod tests;
 
-use crate::incident::{Category, Engine as IncidentEngine, Source as IncidentSource};
+use crate::{
+    incident::{Category, Engine as IncidentEngine, Source as IncidentSource},
+    monitoring,
+};
 use mcp::Error;
 use serde::Serialize;
 use serde_json::json;
@@ -16,7 +19,6 @@ use std::{
     thread::{self, JoinHandle},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use tokio::{sync::oneshot, time::timeout};
 
 const STATUS_PERIOD: Duration = Duration::from_secs(2);
 const TRAFFIC_PERIOD: Duration = Duration::from_millis(1500);
@@ -191,6 +193,7 @@ impl Stamp {
 #[derive(Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Snapshot {
+    paused: bool,
     availability: Availability,
     mcp_version: Option<&'static str>,
     mcp_error: Option<Error>,
@@ -220,6 +223,8 @@ pub(crate) struct Snapshot {
     traffic_generation: Option<String>,
     #[serde(skip)]
     traffic_observed_source_ms: Option<u64>,
+    #[serde(skip)]
+    resumed_at_ms: Option<u64>,
 }
 
 impl Snapshot {
@@ -437,23 +442,31 @@ impl Tracker {
         snapshot.traffic_since_ms = data.since_ms;
         snapshot.traffic_split = data.split;
         snapshot.history = data.samples;
+        if let Some(resumed) = snapshot.resumed_at_ms {
+            snapshot.history.retain(|point| point.at_ms >= resumed);
+        }
     }
 }
 
 pub(crate) struct Engine {
     snapshot: Arc<Mutex<Snapshot>>,
-    shutdown: Mutex<Option<(oneshot::Sender<()>, JoinHandle<()>)>>,
+    monitoring: monitoring::Control,
+    worker: Mutex<Option<JoinHandle<()>>>,
 }
 
 impl Engine {
     #[cfg(test)]
     pub(crate) fn start() -> Self {
-        Self::start_with_incidents(None, false)
+        Self::start_with_incidents(None, false, monitoring::new())
     }
 
-    pub(crate) fn start_with_incidents(incidents: Option<IncidentEngine>, disabled: bool) -> Self {
+    pub(crate) fn start_with_incidents(
+        incidents: Option<IncidentEngine>,
+        disabled: bool,
+        monitoring: monitoring::Control,
+    ) -> Self {
         let snapshot = Arc::new(Mutex::new(Snapshot::default()));
-        let (stop, signal) = oneshot::channel();
+        let control = monitoring.subscribe();
         let mut worker = Worker::new(Arc::clone(&snapshot), incidents);
         if disabled {
             worker
@@ -462,18 +475,19 @@ impl Engine {
             worker.publish();
             return Self {
                 snapshot,
-                shutdown: Mutex::new(None),
+                monitoring,
+                worker: Mutex::new(None),
             };
         }
         let fallback = worker.incidents.clone();
-        let shutdown = thread::Builder::new()
+        let worker = thread::Builder::new()
             .name("vpn-sampler".into())
             .spawn(move || {
                 let runtime = tokio::runtime::Builder::new_current_thread()
                     .enable_all()
                     .build();
                 if let Ok(runtime) = runtime {
-                    runtime.block_on(worker.run(signal));
+                    runtime.block_on(worker.run(control));
                 } else {
                     worker
                         .snapshot
@@ -481,9 +495,8 @@ impl Engine {
                     worker.publish();
                 }
             })
-            .ok()
-            .map(|worker| (stop, worker));
-        if shutdown.is_none() {
+            .ok();
+        if worker.is_none() {
             let mut snapshot = snapshot.lock().unwrap_or_else(|e| e.into_inner());
             snapshot.set_availability(Availability::Unavailable, Some(Error::Io));
             if let Some(incidents) = fallback {
@@ -492,28 +505,44 @@ impl Engine {
         }
         Self {
             snapshot,
-            shutdown: Mutex::new(shutdown),
+            monitoring,
+            worker: Mutex::new(worker),
         }
     }
 
     pub(crate) fn snapshot(&self) -> Snapshot {
+        let state = self.monitoring.borrow();
         let mut snapshot = self
             .snapshot
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .clone();
         snapshot.freshness();
+        snapshot.paused = state.paused;
+        if state.generation > 0 {
+            for stamp in [
+                &mut snapshot.status_source,
+                &mut snapshot.settings_source,
+                &mut snapshot.traffic_source,
+                &mut snapshot.connection_source,
+                &mut snapshot.dns_source,
+            ] {
+                stamp.stale |= state.paused
+                    || state.suspended
+                    || stamp.last_success.is_some_and(|at| at < state.changed_at);
+            }
+            if !state.paused
+                && let Some(boundary) = state.changed_at_ms
+            {
+                snapshot.history.retain(|point| point.at_ms >= boundary);
+            }
+        }
         snapshot
     }
 
     pub(crate) fn stop(&self) {
-        if let Some((stop, worker)) = self
-            .shutdown
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .take()
-        {
-            let _ = stop.send(());
+        monitoring::shutdown(&self.monitoring);
+        if let Some(worker) = self.worker.lock().unwrap_or_else(|e| e.into_inner()).take() {
             let _ = worker.join();
         }
     }
@@ -620,18 +649,58 @@ impl Worker {
         *self.output.lock().unwrap_or_else(|e| e.into_inner()) = self.snapshot.clone();
     }
 
-    async fn run(&mut self, mut stop: oneshot::Receiver<()>) {
+    async fn run(&mut self, mut control: monitoring::Subscription) {
         let mut client: Option<mcp::Mcp> = None;
         let mut retry = Duration::from_secs(2);
-        while matches!(stop.try_recv(), Err(oneshot::error::TryRecvError::Empty)) {
+        let mut generation = 0;
+        let mut power_generation = 0;
+        loop {
+            let state = *control.borrow_and_update();
+            if state.stopped {
+                break;
+            }
+            if state.paused || state.suspended {
+                let _ = control.changed().await;
+                continue;
+            }
+            let reconnect = power_generation != state.power_generation;
             let now = Instant::now();
-            if now >= self.schedule.logs {
-                self.poll_logs();
-                self.schedule.logs = now + LOCAL_LOG_PERIOD;
-                self.publish();
+            {
+                let guard = control.borrow();
+                if *guard != state {
+                    continue;
+                }
+                if generation != state.generation {
+                    generation = state.generation;
+                    self.resume(state, now);
+                    if reconnect {
+                        self.snapshot.set_availability(Availability::Checking, None);
+                        self.snapshot.mcp_version = None;
+                    }
+                }
+                if now >= self.schedule.logs {
+                    self.poll_logs();
+                    self.schedule.logs = now + LOCAL_LOG_PERIOD;
+                    self.publish();
+                }
+            }
+
+            if reconnect {
+                power_generation = state.power_generation;
+                retry = Duration::from_secs(2);
+                if let Some(mut previous) = client.take() {
+                    previous.close().await;
+                }
+                continue;
             }
             if client.is_none() && now >= self.schedule.discover {
-                match self.connect().await {
+                let result = self.connect().await;
+                let guard = control.borrow();
+                if *guard != state {
+                    client = result.ok().flatten();
+                    continue;
+                }
+                match result {
                     Ok(Some(connected)) => {
                         client = Some(connected);
                         self.schedule = Schedule::new(Instant::now());
@@ -647,34 +716,67 @@ impl Worker {
                 && let Some(reading) = self.schedule.next(now)
             {
                 let status = matches!(reading, Reading::Status);
-                match self.sample(transport, reading).await {
-                    Ok(()) if status => {
-                        retry = Duration::from_secs(2);
-                        self.snapshot.set_availability(Availability::Ready, None);
-                        self.snapshot.mcp_version = Some(transport.version);
+                let start = Instant::now();
+                let measurement = transport.measure(&reading).await;
+                let replace_client = {
+                    let guard = control.borrow();
+                    if *guard != state {
+                        measurement.is_err_and(Error::fatal)
+                    } else {
+                        let replace_client = match self.apply_sample(reading, start, measurement) {
+                            Ok(()) if status => {
+                                retry = Duration::from_secs(2);
+                                self.snapshot.set_availability(Availability::Ready, None);
+                                self.snapshot.mcp_version = Some(transport.version);
+                                false
+                            }
+                            Err(error) if error.fatal() || status => {
+                                self.backoff(error, &mut retry);
+                                true
+                            }
+                            _ => false,
+                        };
+                        self.publish();
+                        replace_client
                     }
-                    Err(error) if error.fatal() || status => {
-                        self.backoff(error, &mut retry);
-                        if let Some(mut failed) = client.take() {
-                            failed.close().await;
-                        }
-                    }
-                    _ => {}
+                };
+                if replace_client && let Some(mut failed) = client.take() {
+                    failed.close().await;
                 }
-                self.publish();
                 continue;
             }
-            // Only one call is in flight. Waiting here is interruptible by application shutdown.
             let wait = self
                 .schedule
                 .wake_at(client.is_some())
                 .saturating_duration_since(Instant::now());
-            if timeout(wait, &mut stop).await.is_ok() {
-                break;
-            }
+            monitoring::wait(&mut control, wait).await;
         }
         if let Some(mut client) = client {
             client.close().await;
+        }
+    }
+
+    fn resume(&mut self, state: monitoring::State, now: Instant) {
+        self.schedule = Schedule::new(now);
+        self.snapshot.resumed_at_ms = state.changed_at_ms;
+        self.tracker.gap(&mut self.snapshot);
+        self.snapshot.history.clear();
+        self.incident_feed = incident_feed::Feed::default();
+        if self.logs.is_none() {
+            self.logs = install::logs().as_deref().map(logs::Logs::new);
+        }
+        if let Some(logs) = &mut self.logs {
+            logs.skip_existing();
+        }
+        self.snapshot.local_logs_readable = 0;
+        for stamp in [
+            &mut self.snapshot.status_source,
+            &mut self.snapshot.settings_source,
+            &mut self.snapshot.traffic_source,
+            &mut self.snapshot.connection_source,
+            &mut self.snapshot.dns_source,
+        ] {
+            stamp.last_success = None;
         }
     }
 
@@ -726,14 +828,13 @@ impl Worker {
             }
         }
     }
-
-    async fn sample(
+    fn apply_sample(
         &mut self,
-        source: &mut impl VpnTelemetry,
         reading: Reading,
+        start: Instant,
+        measurement: Result<Measurement, Error>,
     ) -> Result<(), Error> {
-        let start = Instant::now();
-        let result = source.measure(&reading).await.and_then(|measurement| {
+        let result = measurement.and_then(|measurement| {
             match measurement {
                 Measurement::Status(status) => {
                     if self.tracker.status(&mut self.snapshot, status) {

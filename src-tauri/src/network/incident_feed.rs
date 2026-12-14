@@ -41,6 +41,7 @@ impl Feed {
                 Availability::Available,
                 serde_json::Value::Null,
             );
+            batch.system_sample();
             let rows = current.data.as_deref().unwrap_or_default();
             let previous_rows = previous.data.as_deref().unwrap_or_default();
             let before: BTreeMap<_, _> = previous_rows.iter().map(|row| (&row.id, row)).collect();
@@ -103,11 +104,10 @@ impl Feed {
                     ),
                     _ => {}
                 }
-                if let Some(old) = before
-                    .get(id)
-                    .filter(|_| previous.error.is_none() && !long_gap)
-                    && (decreased(&row.receive, &old.receive)
-                        || decreased(&row.transmit, &old.transmit))
+                if let Some(old) = before.get(id).filter(|_| {
+                    previous.error.is_none() && sample.interval_ms.is_some() && !long_gap
+                }) && (decreased(&row.receive, &old.receive)
+                    || decreased(&row.transmit, &old.transmit))
                 {
                     batch.row(
                         Origin::Interfaces,

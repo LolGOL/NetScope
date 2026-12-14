@@ -1,7 +1,8 @@
+use crate::monitoring;
 use serde::{Serialize, Serializer};
 use std::{
     collections::{BTreeMap, HashMap, VecDeque},
-    sync::{Arc, Mutex, mpsc},
+    sync::{Arc, Mutex},
     thread::{self, JoinHandle},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -192,6 +193,7 @@ struct Sample {
 #[derive(Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct NetworkSnapshot {
+    paused: bool,
     interfaces: Source<Vec<Interface>>,
     adapters: Source<Vec<Adapter>>,
     routes: Source<Vec<Route>>,
@@ -253,40 +255,62 @@ impl NetworkSnapshot {
 pub(crate) struct NetworkEngine {
     epoch: Instant,
     snapshot: Arc<Mutex<NetworkSnapshot>>,
-    worker: Mutex<Option<(mpsc::Sender<()>, JoinHandle<()>)>>,
+    monitoring: monitoring::Control,
+    worker: Mutex<Option<JoinHandle<()>>>,
 }
 
 impl NetworkEngine {
-    pub(crate) fn start(incidents: crate::incident::Engine) -> std::io::Result<Self> {
+    pub(crate) fn start(
+        incidents: crate::incident::Engine,
+        monitoring: monitoring::Control,
+    ) -> std::io::Result<Self> {
         let epoch = Instant::now();
         let snapshot = Arc::new(Mutex::new(NetworkSnapshot::default()));
         let shared = Arc::clone(&snapshot);
-        let (stop, receiver) = mpsc::channel();
+        let receiver = monitoring.subscribe();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()?;
         let worker = thread::Builder::new()
             .name("netscope-sampler".into())
-            .spawn(move || sample_loop(epoch, &shared, &receiver, &incidents))?;
+            .spawn(move || runtime.block_on(sample_loop(epoch, &shared, receiver, &incidents)))?;
         Ok(Self {
             epoch,
             snapshot,
-            worker: Mutex::new(Some((stop, worker))),
+            monitoring,
+            worker: Mutex::new(Some(worker)),
         })
     }
 
     pub(crate) fn snapshot(&self) -> NetworkSnapshot {
+        let state = self.monitoring.borrow();
         let mut snapshot = self.snapshot.lock().unwrap().clone();
+        snapshot.paused = state.paused;
         let now = Instant::now();
-        snapshot.monotonic_ms = milliseconds(now.duration_since(self.epoch));
+        snapshot.monotonic_ms = milliseconds(if state.paused {
+            state.changed_at.duration_since(self.epoch)
+        } else {
+            now.duration_since(self.epoch)
+        });
         snapshot.prune_history(snapshot.monotonic_ms);
         snapshot.interfaces.check_freshness(now, MAX_RATE_INTERVAL);
         let max_topology_age = TOPOLOGY_PERIOD * 2;
         snapshot.adapters.check_freshness(now, max_topology_age);
         snapshot.routes.check_freshness(now, max_topology_age);
+        if state.generation > 0 {
+            let old = |updated: Option<Instant>| {
+                state.paused || state.suspended || updated.is_some_and(|at| at < state.changed_at)
+            };
+            snapshot.interfaces.stale |= old(snapshot.interfaces.updated);
+            snapshot.adapters.stale |= old(snapshot.adapters.updated);
+            snapshot.routes.stale |= old(snapshot.routes.updated);
+        }
         snapshot
     }
 
     pub(crate) fn stop(&self) {
-        if let Some((stop, worker)) = self.worker.lock().unwrap().take() {
-            drop(stop);
+        monitoring::shutdown(&self.monitoring);
+        if let Some(worker) = self.worker.lock().unwrap().take() {
             let _ = worker.join();
         }
     }
@@ -298,26 +322,55 @@ impl Drop for NetworkEngine {
     }
 }
 
-fn sample_loop(
+async fn sample_loop(
     epoch: Instant,
     snapshot: &Mutex<NetworkSnapshot>,
-    stop: &mpsc::Receiver<()>,
+    mut control: monitoring::Subscription,
     incidents: &crate::incident::Engine,
 ) {
     let mut feed = incident_feed::Feed::default();
     let mut calculator = RateCalculator::default();
     let mut next_topology = epoch;
+    let mut generation = 0;
     loop {
+        let state = *control.borrow_and_update();
+        if state.stopped {
+            break;
+        }
+        if state.paused || state.suspended {
+            let _ = control.changed().await;
+            continue;
+        }
+        let guard = control.borrow();
+        if *guard != state {
+            continue;
+        }
+        let resumed = generation != state.generation;
+        if resumed {
+            generation = state.generation;
+            calculator = RateCalculator::default();
+            next_topology = Instant::now();
+        }
         let start = Instant::now();
         let interfaces = source::interfaces();
         let end = Instant::now();
         {
             let mut snapshot = snapshot.lock().unwrap();
-            let previous = snapshot.interfaces.clone();
+            let previous = if resumed {
+                Source::default()
+            } else {
+                snapshot.interfaces.clone()
+            };
             snapshot.record_interfaces(&mut calculator, epoch, start, end, interfaces);
-            if let Some(sample) = snapshot.history.back() {
-                feed.interfaces(incidents, &previous, &snapshot.interfaces, sample);
+            if resumed {
+                snapshot.history.back_mut().unwrap().interval_ms = None;
             }
+            feed.interfaces(
+                incidents,
+                &previous,
+                &snapshot.interfaces,
+                snapshot.history.back().unwrap(),
+            );
         }
 
         if end >= next_topology {
@@ -326,7 +379,10 @@ fn sample_loop(
             let end = Instant::now();
             {
                 let mut snapshot = snapshot.lock().unwrap();
-                feed.adapters(incidents, snapshot.adapters.data.as_deref(), &adapters);
+                let previous = (!resumed)
+                    .then_some(snapshot.adapters.data.as_deref())
+                    .flatten();
+                feed.adapters(incidents, previous, &adapters);
                 snapshot.adapters.record(adapters, start, end);
             }
 
@@ -335,7 +391,10 @@ fn sample_loop(
             let end = Instant::now();
             {
                 let mut snapshot = snapshot.lock().unwrap();
-                feed.routes(incidents, snapshot.routes.data.as_deref(), &routes);
+                let previous = (!resumed)
+                    .then_some(snapshot.routes.data.as_deref())
+                    .flatten();
+                feed.routes(incidents, previous, &routes);
                 snapshot.routes.record(routes, start, end);
             }
             next_topology = start + TOPOLOGY_PERIOD;
@@ -346,9 +405,8 @@ fn sample_loop(
         let wait = COUNTER_PERIOD
             .checked_sub(elapsed)
             .unwrap_or(COUNTER_PERIOD);
-        if stop.recv_timeout(wait) != Err(mpsc::RecvTimeoutError::Timeout) {
-            break;
-        }
+        drop(guard);
+        monitoring::wait(&mut control, wait).await;
     }
 }
 

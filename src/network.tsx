@@ -2,15 +2,16 @@ import { useContext, useEffect, useState } from "react"
 import { getNetworkSnapshot } from "./ipc"
 import type { NetworkSnapshot, Source, TrafficDirection } from "./ipc"
 
-export function useNetworkSnapshot() {
-  return useLocalSnapshot(getNetworkSnapshot)
+export function useNetworkSnapshot(enabled: boolean) {
+  return useLocalSnapshot(getNetworkSnapshot, enabled)
 }
 
-export function useLocalSnapshot<T>(read: () => Promise<T>) {
+export function useLocalSnapshot<T>(read: () => Promise<T>, enabled: boolean) {
   const [snapshot, setSnapshot] = useState<T | null>(null)
   const [ipcError, setIpcError] = useState(false)
 
   useEffect(() => {
+    if (!enabled) return
     let active = true
     let timeout: number | undefined
     async function refresh() {
@@ -34,7 +35,7 @@ export function useLocalSnapshot<T>(read: () => Promise<T>) {
       active = false
       window.clearTimeout(timeout)
     }
-  }, [read])
+  }, [read, enabled])
 
   return { snapshot, ipcError }
 }

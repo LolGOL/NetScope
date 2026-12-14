@@ -19,7 +19,9 @@ const AFTER_MS = 30_000
 const formats: IncidentFormat[] = ["json", "markdown", "csv"]
 
 const coverageLabels: Record<string, string> = {
-  short_history: "Less than 60 seconds of history were available.",
+  short_history: "Less than 60 seconds of continuous history were available.",
+  monitoring_gap: "The requested history window includes a monitoring gap.",
+  system_sleep: "Windows sleep interrupted the capture.",
   history_limit: "The rolling buffer reached a limit.",
   stopped_early: "The capture was stopped early.",
   completion_delayed: "The backend finalized the capture after its deadline.",
@@ -40,8 +42,8 @@ function errorMessage(error: unknown) {
   return typeof error === "string" ? error : "The incident request failed."
 }
 
-export function useIncidentStatus() {
-  return useLocalSnapshot(incidentApi.status)
+export function useIncidentStatus(enabled: boolean) {
+  return useLocalSnapshot(incidentApi.status, enabled)
 }
 
 type StatusProps = ReturnType<typeof useIncidentStatus>
@@ -50,7 +52,8 @@ export function CaptureShortcut({
   snapshot,
   ipcError,
   open,
-}: StatusProps & { open: () => void }) {
+  paused,
+}: StatusProps & { open: () => void; paused: boolean }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   return (
@@ -64,11 +67,13 @@ export function CaptureShortcut({
         >
           {ipcError
             ? "Unavailable"
-            : snapshot?.phase === "capturing"
-              ? "Recording"
-              : snapshot
-                ? "Ready"
-                : "Waiting"}
+            : paused
+              ? "Paused"
+              : snapshot?.phase === "capturing"
+                ? "Recording"
+                : snapshot
+                  ? "Ready"
+                  : "Waiting"}
         </StatusIndicator>
       }
     >
@@ -81,7 +86,7 @@ export function CaptureShortcut({
         <button
           className="primary"
           type="button"
-          disabled={!snapshot || busy || ipcError}
+          disabled={!snapshot || busy || ipcError || paused}
           onClick={async () => {
             if (snapshot?.phase === "capturing") {
               open()
@@ -109,7 +114,11 @@ export function CaptureShortcut({
   )
 }
 
-export function IncidentsView({ snapshot, ipcError }: StatusProps) {
+export function IncidentsView({
+  snapshot,
+  ipcError,
+  paused,
+}: StatusProps & { paused: boolean }) {
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [interfaceId, setInterfaceId] = useState("")
@@ -246,7 +255,7 @@ export function IncidentsView({ snapshot, ipcError }: StatusProps) {
               value={interfaceId}
               onChange={(event) => setInterfaceId(event.target.value)}
             >
-              <option value="">Automatic · active physical first</option>
+              <option value="">Auto · active physical</option>
               {choiceMissing && (
                 <option value={interfaceId}>
                   IF {interfaceId} · unavailable
@@ -267,7 +276,7 @@ export function IncidentsView({ snapshot, ipcError }: StatusProps) {
             <button
               className="secondary"
               type="submit"
-              disabled={!snapshot || busy || choiceMissing}
+              disabled={!snapshot || busy || choiceMissing || paused}
             >
               Capture Incident
             </button>
@@ -459,6 +468,8 @@ function IncidentReport({
   const windowLimits = incident.incomplete.filter(
     (reason) => !sourceLimits.includes(reason),
   )
+  const interrupted = incident.incomplete.includes("system_sleep")
+  const stopped = incident.incomplete.includes("stopped_early")
 
   return (
     <section className="panel network-panel">
@@ -468,16 +479,18 @@ function IncidentReport({
           tone={
             incident.phase === "failed"
               ? "error"
-              : incident.incomplete.includes("stopped_early")
+              : interrupted || stopped
                 ? "warning"
                 : "neutral"
           }
         >
-          {incident.incomplete.includes("stopped_early")
-            ? "Capture stopped early"
-            : incident.followupMs >= AFTER_MS
-              ? "Capture completed"
-              : captureLabel(incident.phase)}
+          {interrupted
+            ? "Capture interrupted by Windows sleep"
+            : stopped
+              ? "Capture stopped early"
+              : incident.followupMs >= AFTER_MS
+                ? "Capture completed"
+                : captureLabel(incident.phase)}
         </StatusIndicator>
       </div>
       {incident.description && (

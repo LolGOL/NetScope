@@ -3,6 +3,25 @@ use serde_json::json;
 
 const T0: u64 = 1_797_166_960_000;
 
+#[test]
+fn vendor_journal_does_not_backfill_the_paused_interval() {
+    let mut snapshot = Snapshot {
+        resumed_at_ms: Some(T0 + 500),
+        notices: Some(Vec::new()),
+        ..Snapshot::default()
+    };
+    let result = json!({"matched":2, "events":[
+        {"id":1, "at":T0+499, "route":"vpn"},
+        {"id":2, "at":T0+500, "route":"direct"}
+    ]});
+    project::Journal::default()
+        .ingest(&result, false, &mut snapshot)
+        .unwrap();
+    assert_eq!(snapshot.routes.len(), 1);
+    assert_eq!(snapshot.routes[0].at_ms, T0 + 500);
+    assert_eq!(snapshot.notices.unwrap().len(), 1);
+}
+
 #[cfg(windows)]
 fn runtime() -> tokio::runtime::Runtime {
     tokio::runtime::Builder::new_current_thread()

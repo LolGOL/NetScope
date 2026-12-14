@@ -77,17 +77,22 @@ pub(crate) fn incident_status(engine: tauri::State<'_, Engine>) -> incident::Sta
 
 #[tauri::command]
 pub(crate) fn start_incident(
-    engine: tauri::State<'_, Engine>,
+    app: tauri::AppHandle,
     title: String,
     description: String,
     selected_interface: Option<u32>,
 ) -> Result<String, &'static str> {
-    engine.start(&title, &description, selected_interface)
+    crate::desktop::start_capture(&app, &title, &description, selected_interface)
 }
 
 #[tauri::command]
-pub(crate) fn stop_incident(engine: tauri::State<'_, Engine>) -> Result<(), &'static str> {
-    engine.stop()
+pub(crate) fn stop_incident(
+    app: tauri::AppHandle,
+    engine: tauri::State<'_, Engine>,
+) -> Result<(), &'static str> {
+    let result = engine.stop();
+    crate::desktop::refresh_tray(&app);
+    result
 }
 
 #[tauri::command]
@@ -112,15 +117,20 @@ pub(crate) async fn save_incident(
     store: tauri::State<'_, Store>,
     id: String,
 ) -> Result<(), &'static str> {
-    store.save(engine.get(&id).ok_or("Incident expired from memory.")?)
+    store.save(engine.get(&id).ok_or("Incident expired from memory.")?)?;
+    engine.mark_saved(&id, true);
+    Ok(())
 }
 
 #[tauri::command]
 pub(crate) async fn delete_incident(
+    engine: tauri::State<'_, Engine>,
     store: tauri::State<'_, Store>,
     id: String,
 ) -> Result<(), &'static str> {
-    store.delete(&id)
+    store.delete(&id)?;
+    engine.mark_saved(&id, false);
+    Ok(())
 }
 
 #[tauri::command]

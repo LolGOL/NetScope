@@ -22,8 +22,8 @@ import type {
 } from "./ipc"
 import { Timestamp, useLocalSnapshot } from "./network"
 
-export function useVpnSnapshot() {
-  return useLocalSnapshot(getVpnSnapshot)
+export function useVpnSnapshot(enabled: boolean) {
+  return useLocalSnapshot(getVpnSnapshot, enabled)
 }
 
 type Props = ReturnType<typeof useVpnSnapshot>
@@ -150,7 +150,9 @@ function WaitMessage({ ipcError }: { ipcError: boolean }) {
 
 export function VpnOverview({ snapshot, ipcError }: Props) {
   const state = snapshot
-    ? availability[snapshot.availability]
+    ? snapshot.paused
+      ? "Paused"
+      : availability[snapshot.availability]
     : ipcError
       ? "Snapshot unavailable"
       : "Detecting StealthSurf…"
@@ -199,7 +201,10 @@ export function VpnView({ snapshot, ipcError }: Props) {
       >
         <Fields
           rows={[
-            ["Source", availability[snapshot.availability]],
+            [
+              "Source",
+              snapshot.paused ? "Paused" : availability[snapshot.availability],
+            ],
             ["Phase", status?.phase ?? "Unknown"],
             ["Health", status?.health],
             [
@@ -461,7 +466,9 @@ export function VpnConnections({ snapshot, ipcError }: Props) {
     <Card
       title="StealthSurf Connection Log"
       aside={
-        <StatusIndicator>{availability[snapshot.availability]}</StatusIndicator>
+        <StatusIndicator>
+          {snapshot.paused ? "Paused" : availability[snapshot.availability]}
+        </StatusIndicator>
       }
     >
       <p className="source-notice">

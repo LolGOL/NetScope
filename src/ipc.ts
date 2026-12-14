@@ -81,6 +81,7 @@ export interface Sample {
 }
 
 export interface NetworkSnapshot {
+  paused: boolean
   interfaces: Source<NetworkInterface[]>
   adapters: Source<Adapter[]>
   routes: Source<Route[]>
@@ -168,6 +169,7 @@ export interface JournalStatus {
 }
 
 export interface VpnSnapshot {
+  paused: boolean
   availability:
     "checking" | "not_installed" | "cli_missing" | "unavailable" | "ready"
   mcpVersion: string | null

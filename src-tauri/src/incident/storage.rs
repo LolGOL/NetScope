@@ -370,6 +370,12 @@ fn markdown(incident: &Incident) -> String {
     let completion = if incident
         .incomplete
         .iter()
+        .any(|reason| reason == "system_sleep")
+    {
+        "Interrupted by Windows sleep"
+    } else if incident
+        .incomplete
+        .iter()
         .any(|reason| reason == "stopped_early")
     {
         "Stopped early"

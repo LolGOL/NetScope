@@ -1,5 +1,46 @@
 use super::*;
 
+#[test]
+fn interrupted_capture_is_marked_until_saved_and_history_restarts() {
+    let engine = Engine::new();
+    engine.observe(|batch| {
+        batch.row(
+            Source::Interfaces,
+            Category::Snapshot,
+            None,
+            json!({"1": "up"}),
+        );
+    });
+    let id = engine.start("", "", None).unwrap();
+    engine.power_boundary(true);
+    engine.power_boundary(false);
+    let capture = engine.get(&id).unwrap();
+    assert_eq!(capture.phase, Phase::Partial);
+    assert!(
+        capture
+            .incomplete
+            .iter()
+            .any(|reason| reason == "system_sleep")
+    );
+    assert_eq!(engine.status().history_ms, 0);
+    assert!(engine.has_unsaved_capture());
+    engine.mark_saved(&id, true);
+    assert!(!engine.has_unsaved_capture());
+    engine.mark_saved(&id, false);
+    assert!(engine.has_unsaved_capture());
+}
+
+#[test]
+fn history_coverage_restarts_with_first_successful_system_sample() {
+    let mut history = History::default();
+    assert_eq!(history.coverage(70_000), BEFORE);
+    history.resumed_at = Some(75_000);
+    assert_eq!(history.coverage(79_000), 0);
+    history.first_sample_after_resume = Some(78_000);
+    assert_eq!(history.coverage(79_000), 1000);
+    assert_eq!(history.coverage(150_000), BEFORE);
+}
+
 pub(super) fn time(monotonic_ms: u64) -> Time {
     Time {
         monotonic_ms,

@@ -33,6 +33,12 @@ impl Logs {
         }
         (available, events)
     }
+
+    pub(super) fn skip_existing(&mut self) {
+        for tail in &mut self.readers {
+            let _ = tail.skip_existing();
+        }
+    }
 }
 
 struct Tail {
@@ -54,6 +60,22 @@ impl Tail {
             partial: Vec::new(),
             discard_line: false,
         }
+    }
+
+    fn skip_existing(&mut self) -> io::Result<()> {
+        let mut file = File::open(&self.path)?;
+        let size = file.metadata()?.len();
+        self.identity = Some(file_identity(&file)?);
+        self.offset = size;
+        self.partial.clear();
+        self.discard_line = false;
+        if size > 0 {
+            file.seek(SeekFrom::Start(size - 1))?;
+            let mut last = [0];
+            file.read_exact(&mut last)?;
+            self.discard_line = last[0] != b'\n';
+        }
+        Ok(())
     }
 
     fn poll(&mut self, events: &mut Vec<(DiagnosticSource, DiagnosticKind)>) -> io::Result<()> {
