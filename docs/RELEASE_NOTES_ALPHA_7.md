@@ -10,4 +10,4 @@ Pre-release for Windows 11 x64.
 
 Verify `NetScope-0.1.0-alpha.7-windows-x64.zip` against `SHA256SUMS.txt` before extracting it. Then verify the extracted `NetScope-0.1.0-alpha.7-windows-x64.exe` against the same manifest and run it from a standard Windows account. Microsoft Edge WebView2 Runtime is required. This build is unsigned. StealthSurf is optional. Its traffic counters retain the source's units, which have yet to be verified.
 
-The ZIP includes the MIT license, third-party notices, Rust standard library notices, and the corresponding source archives for components covered by MPL 2.0. Release validation includes automated checks and seven Windows scenarios completed manually by the owner. [Stage 08-D report](https://github.com/LolGOL/NetScope/blob/main/docs/STAGE_08_D.md)
+The ZIP includes the MIT license, third-party notices, Rust standard library notices, and the corresponding source archives for components covered by MPL 2.0. Release validation includes automated checks and seven Windows scenarios completed manually by the owner. [Validation report at the alpha.7 tag](https://github.com/LolGOL/NetScope/blob/v0.1.0-alpha.7/docs/STAGE_08_D.md)
